@@ -1,0 +1,305 @@
+{
+ "multi_tenant": true,
+ "tenant": "contas",
+ "entidades": [
+  {
+   "nome": "contas",
+   "campos": [
+    {
+     "nome": "nome",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "email",
+     "tipo": "email",
+     "obrigatorio": true,
+     "unico": true,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "senha_hash",
+     "tipo": "senha_hash",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "ativo",
+     "tipo": "booleano",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    }
+   ],
+   "por_tenant": false,
+   "descricao": "Representa contas de usuários ou empresas que utilizam a plataforma"
+  },
+  {
+   "nome": "veiculos",
+   "campos": [
+    {
+     "nome": "fabricante",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "modelo",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "geracao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "versao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "motor",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "potencia",
+     "tipo": "decimal",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "torque",
+     "tipo": "decimal",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "peso",
+     "tipo": "decimal",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "tracao",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "descricao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "hash_3d",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "licenca",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    }
+   ],
+   "por_tenant": false,
+   "descricao": "Representa os veículos disponíveis na plataforma"
+  },
+  {
+   "nome": "componentes",
+   "campos": [
+    {
+     "nome": "nome",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "descricao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "funcao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "relacoes_mecanicas",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "sintomas_falha",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "status_verificacao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "referencias",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "veiculo_id",
+     "tipo": "inteiro",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "veiculos",
+     "indice": true
+    }
+   ],
+   "por_tenant": false,
+   "descricao": "Representa os componentes dos veículos"
+  },
+  {
+   "nome": "sistemas",
+   "campos": [
+    {
+     "nome": "nome",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "descricao",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "componentes",
+     "tipo": "texto",
+     "obrigatorio": false,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "veiculo_id",
+     "tipo": "inteiro",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "veiculos",
+     "indice": true
+    }
+   ],
+   "por_tenant": false,
+   "descricao": "Representa os sistemas dos veículos"
+  },
+  {
+   "nome": "pacotes_ivf",
+   "campos": [
+    {
+     "nome": "nome",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "manifesto",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "hash_manifesto",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "licenca",
+     "tipo": "texto",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "",
+     "indice": false
+    },
+    {
+     "nome": "veiculo_id",
+     "tipo": "inteiro",
+     "obrigatorio": true,
+     "unico": false,
+     "referencia": "veiculos",
+     "indice": true
+    }
+   ],
+   "por_tenant": false,
+   "descricao": "Representa os pacotes do INITIAL Vehicle Format"
+  }
+ ]
+}

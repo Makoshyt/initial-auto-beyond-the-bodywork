@@ -1,0 +1,39 @@
+# INITIAL AUTO — Beyond the Bodywork
+
+Open source automotive platform to explore vehicles in 3D, open components, disassemble
+engines in an exploded view and understand how they work. Vehicles are described by the
+open **INITIAL Vehicle Format (IVF)**.
+
+> Status: early foundation (phase E1). The first vehicle (AE86) will use **demonstrative
+> procedural geometry**, not an exact replica. Technical data starts as `unverified`.
+
+## Repository layout
+
+Single `package.json` at the root (no npm workspaces); TypeScript project references per folder.
+
+| Folder | Purpose |
+| --- | --- |
+| `apps/web` | React + Vite + Three.js frontend (3D explorer, landing, garage) |
+| `apps/api` | Fastify REST catalog API (PostgreSQL) |
+| `packages/ivf` | IVF specification, JSON Schema, validator and CLI |
+| `packages/ivf-examples` | Example IVF packages (e.g. `ae86-demo`) |
+| `docs` | Documentation (pt-BR), decisions (`docs/DECISOES.md`) |
+| `tests` | Cross-cutting tests (repository structure, integration) |
+
+## Scripts
+
+```bash
+npm test               # vitest run (no network needed)
+npm run typecheck      # tsc -b (project references)
+npm run build          # typecheck + vite build of apps/web
+npm run dev:web        # Vite dev server for apps/web
+npm run dev:api        # API in watch mode (tsx)
+npm run ivf:validate   # IVF package validator CLI
+```
+
+Some scripts point to modules delivered in upcoming tasks (web app, API server, IVF CLI).
+PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
+
+## License
+
+Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

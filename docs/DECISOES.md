@@ -1,0 +1,135 @@
+# Decisões técnicas — INITIAL AUTO — Beyond the Bodywork
+
+> Registro gerado pelo DevBrain AI (Modo Autônomo de Decisões Técnicas) a partir da autorização PROJ-005 (2026-12-13T23:08:37-03:00). Escolhas técnicas reversíveis foram feitas pelo Engine; ajustes podem ser pedidos na entrega. O executor acrescenta abaixo as decisões tomadas durante o desenvolvimento.
+
+## Decisões iniciais
+
+### D1 · Linguagem e framework do backend (desvio)
+- **Escolha:** Node.js + TypeScript + Fastify no lugar de Java/Spring Boot
+- **Alternativas consideradas:** Java + Spring Boot, Express, NestJS
+- **Justificativa:** Não há JDK/Maven no ambiente e os testes aceitos são só npm test ou unittest. Fastify oferece validação por JSON Schema e OpenAPI nativos, e uma linguagem única reaproveita o validador IVF entre frontend e API. O contrato OpenAPI permite migrar para Spring Boot no futuro.
+- **Reversível:** sim
+
+### D2 · Migrações de banco (desvio)
+- **Escolha:** Migrações SQL versionadas (V001__*.sql) com runner próprio no estilo Flyway
+- **Alternativas consideradas:** Flyway, node-pg-migrate, Knex migrations
+- **Justificativa:** Flyway exige JVM, que não está disponível. Arquivos SQL puros no padrão de nomes do Flyway mantêm a compatibilidade para adotar Flyway depois; o runner tem checksum e transação.
+- **Reversível:** sim
+
+### D3 · Framework do frontend (stack)
+- **Escolha:** React + Vite (SPA com rotas lazy)
+- **Alternativas consideradas:** Next.js, Astro
+- **Justificativa:** A experiência é majoritariamente client-side (WebGL). Vite gera um build estático simples de hospedar, com code splitting fino, sem servidor Node em produção.
+- **Reversível:** sim
+
+### D4 · Motor 3D (biblioteca)
+- **Escolha:** Three.js com React Three Fiber e Drei
+- **Alternativas consideradas:** Babylon.js, Three.js imperativo
+- **Justificativa:** Ecossistema maduro, suporte a glTF/Meshopt, renderização sob demanda e integração declarativa com o estado React.
+- **Reversível:** sim
+
+### D5 · Modelo 3D do primeiro veículo (produto)
+- **Escolha:** Geometria procedural própria do AE86, rotulada como demonstração
+- **Alternativas consideradas:** Modelo CC BY de repositórios públicos, Modelo comprado
+- **Justificativa:** Sem acesso à rede não é possível verificar autoria e licença. A geometria própria elimina o risco legal e valida a tecnologia, e o pipeline GLB fica pronto para um modelo licenciado.
+- **Reversível:** sim
+
+### D6 · Compressão de modelos (biblioteca)
+- **Escolha:** Meshopt como padrão; Draco e KTX2 opcionais documentados
+- **Alternativas consideradas:** Draco, KTX2/Basis obrigatório
+- **Justificativa:** O decoder Meshopt é leve, em JS/WASM, e servido localmente sem CDN; o pipeline roda em gltf-transform sem binários nativos.
+- **Reversível:** sim
+
+### D7 · Testes (testes)
+- **Escolha:** Vitest com jsdom e lógica 3D isolada em funções puras
+- **Alternativas consideradas:** Jest, Playwright E2E
+- **Justificativa:** Vitest integra nativamente com Vite e TS. Navegadores e E2E não estão disponíveis, então E2E e Lighthouse ficam como roteiro manual e workflow de CI.
+- **Reversível:** sim
+
+### D8 · Organização do repositório (organizacao)
+- **Escolha:** Monorepo por pastas (apps/web, apps/api, packages/ivf) com um package.json na raiz
+- **Alternativas consideradas:** npm workspaces, Repositórios separados
+- **Justificativa:** Restrição do ambiente (node_modules só na raiz). Mantém baixo acoplamento por pastas e imports relativos com aliases do TS.
+- **Reversível:** sim
+
+### D9 · Licença do código (produto)
+- **Escolha:** MIT
+- **Alternativas consideradas:** Apache 2.0
+- **Justificativa:** Simples e amplamente adotada em portfólios. Os ativos têm licenças registradas à parte.
+- **Reversível:** sim
+
+### D10 · Segurança do formato IVF (seguranca)
+- **Escolha:** Pacotes puramente declarativos: animações por tipos permitidos, sem scripts, shaders ou URLs externas, com hash e limites de tamanho
+- **Alternativas consideradas:** Plugins JS por veículo
+- **Justificativa:** Impede a execução arbitrária de código por pacotes de terceiros, conforme exigido.
+- **Reversível:** sim
+
+### D11 · Fonte de dados do frontend (arquitetura)
+- **Escolha:** Interface VehicleRepository com implementação estática (IVF embutido) e HTTP (API)
+- **Alternativas consideradas:** Somente API, Somente estático
+- **Justificativa:** Permite validar o 3D antes do backend e publicar o frontend estático; a API é adicionada sem alterar componentes.
+- **Reversível:** sim
+
+### D12 · Driver PostgreSQL (biblioteca)
+- **Escolha:** pg (JS puro) com queries parametrizadas e sem ORM
+- **Alternativas consideradas:** Prisma, TypeORM, Drizzle
+- **Justificativa:** Prisma está bloqueado. O domínio é pequeno, e SQL explícito dá controle de índices e consultas eficientes.
+- **Reversível:** sim
+
+### D13 · Infraestrutura Docker e CI (infraestrutura)
+- **Escolha:** Dockerfile, docker-compose.yml e workflows do GitHub Actions criados como especificação, sem execução local
+- **Alternativas consideradas:** Omitir infraestrutura
+- **Justificativa:** Não há Docker no ambiente, mas os arquivos atendem ao pedido de portfólio e à instalação simplificada.
+- **Reversível:** sim
+
+### D14 · Imagens da landing (produto)
+- **Escolha:** Ilustrações vetoriais próprias no lugar de fotografias
+- **Alternativas consideradas:** Fotos de bancos de imagem, Renders do modelo
+- **Justificativa:** Evita problemas de licença e garante LCP rápido. Fotografias licenciadas podem entrar depois com crédito.
+- **Reversível:** sim
+
+## Premissas de produto (padrões conservadores, ajustáveis)
+
+- **Idiomas:** Inglês como padrão e fallback; português do Brasil completo — ajuste: Adicionar arquivos em apps/web/src/locales e chaves i18n nos pacotes IVF
+- **Status dos dados técnicos:** Todo valor começa 'unverified' e só vira 'verified' após revisão humana com fonte citada — ajuste: Editar o campo status no manifest IVF via pull request
+- **Limites de pacotes IVF:** Manifest até 256 KB, GLB até 25 MB, até 500 componentes — ajuste: Constantes em packages/ivf/src/limits.ts
+- **Rate limit da API:** 100 requisições por minuto por IP, em memória — ajuste: Variável de ambiente RATE_LIMIT_MAX
+- **Paginação:** limit padrão 20, máximo 50, cursor por slug — ajuste: Constantes no módulo vehicles da API
+- **Orçamento de bundle:** JS inicial da landing até 120 KB gzip — ajuste: Arquivo tools/bundle-budget.json
+- **Movimento:** prefers-reduced-motion desativa transições de câmera e inicia animações pausadas — ajuste: Toggle de movimento na UI e tokens de duração
+- **Coleta de dados:** Sem analytics, cookies ou rastreamento; apenas localStorage para idioma e preferências — ajuste: Decisão futura registrada em ADR
+- **Navegadores suportados:** Últimas 2 versões de Chrome, Firefox, Safari e Edge, com fallback sem WebGL — ajuste: Campo browserslist no package.json
+
+## Limitações deste ambiente
+
+- Java, Spring Boot, Bean Validation e Flyway não podem ser executados ou testados neste ambiente (sem JVM). — alternativa: API em Fastify/TypeScript com camadas equivalentes, JSON Schema para validação e migrações SQL compatíveis com o padrão Flyway.
+- Não há Docker para executar Docker Compose. — alternativa: Arquivos Docker criados como especificação e desenvolvimento local com npm e o PostgreSQL de teste.
+- Não há navegador para testes E2E, de responsividade real, Lighthouse ou medição de FPS. — alternativa: Testes em jsdom com matchMedia mockado, roteiro manual de medição e workflow de CI preparado; as métricas são registradas só quando medidas.
+- Não há acesso à rede para pesquisar concorrentes, modelos 3D e fontes de dados técnicos. — alternativa: Discovery qualitativo marcado 'a verificar', geometria procedural própria e dados com status 'unverified' até a revisão humana.
+- Blender não é executado pelo agente. — alternativa: Geometria procedural em código e fluxo de preparação no Blender documentado para contribuidores.
+- Não há fotografias automotivas licenciadas disponíveis. — alternativa: Ilustrações vetoriais próprias; fotografias entram após verificação de licença.
+
+## Ambiente e testes
+
+- Perfil de verificação: `node` → `npm test`
+- Dependências: instaladas pelo Engine pelas regras assinadas na autorização (ver `politica_ambiente`).
+
+## Ações que exigem autorização específica (não incluídas)
+
+- [Outros projetos ou recursos compartilhados protegidos] Incorporar modelos 3D, fotografias ou dados técnicos de terceiros do AE86 ou de outros veículos — risco: Violação de direitos autorais ou de licença (NC/ND, ripagem de jogos) e uso indevido de marcas.; recomendação: O responsável verifica autoria e licença (preferir CC0/CC BY 4.0), registra em ASSETS-LICENSES.md e aprova antes do commit.
+- [Push, publicação ou deploy externo] Criar repositório público no GitHub e publicar o código e a demonstração — risco: Exposição pública irreversível de conteúdo e histórico de commits.; recomendação: Revisar licenças, créditos, ausência de segredos e avisos de não afiliação antes de publicar.
+- [Infraestrutura fora das permissões existentes] Deploy público do frontend e da API e provisionamento de PostgreSQL gerenciado — risco: Custos, superfície de ataque e necessidade de gerenciar credenciais de produção.; recomendação: Começar com hospedagem estática gratuita só do frontend (modo estático) e avaliar a API depois com aprovação explícita.
+
+## Decisões durante o desenvolvimento
+
+<!-- O executor acrescenta aqui: D<n> · tema — escolha, justificativa, limitação. -->
+
+### D15 · Project references do TypeScript
+- **Escolha:** `tsconfig.base.json` (strict, `composite`, `emitDeclarationOnly`) e um `tsconfig.json` por pasta (`packages/ivf`, `apps/api`, `apps/web`, `tests`), referenciados pelo `tsconfig.json` da raiz; saídas em `.tsbuild/` (ignorado no git).
+- **Justificativa:** `tsc -b` faz checagem incremental por pasta sem workspaces; a execução real fica com Vite/tsx/Vitest, então o tsc só emite declarações.
+- **Limitação:** módulos de outras pastas são importados por caminho relativo (sem aliases de pacote); `packages/ivf-examples` contém apenas dados e não tem tsconfig.
+
+### D16 · Configuração do Vitest
+- **Escolha:** um único `vitest.config.ts` na raiz, ambiente `node` por padrão, `cacheDir: /tmp/vitest`, testes em `tests/`, `apps/**` e `packages/**`.
+- **Justificativa:** `node_modules` é somente leitura; um único runner cobre todo o monorepo. Testes de componentes usarão `// @vitest-environment jsdom` por arquivo.
+- **Limitação:** scripts `dev:web`, `dev:api` e `ivf:validate` apontam para módulos entregues nas próximas tarefas.

@@ -1,0 +1,19 @@
+.env
+.env.*
+.db/
+*.sqlite3
+*.dump
+
+# Node / build
+node_modules/
+dist/
+.tsbuild/
+*.tsbuildinfo
+coverage/
+.vite/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.log
