@@ -1,11 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "../../.tsbuild/packages/ivf",
     "tsBuildInfoFile": "../../.tsbuild/packages/ivf/tsconfig.tsbuildinfo",
     "types": ["node"]
   },
-  "include": ["src"],
+  "include": ["src", "schema/*.json"],
   "exclude": ["src/**/*.test.ts"]
 }

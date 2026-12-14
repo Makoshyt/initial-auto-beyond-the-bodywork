@@ -28,6 +28,18 @@ strictly declarative: no unknown properties, only relative `.glb` paths (with SH
 `procedural:<id>` assets, `https://` reference URLs, an allow-list of animation types and
 licenses, and `verified` values must cite a source. Size limits live in `packages/ivf/src/limits.ts`.
 
+The validator (`packages/ivf/src/validate.ts`) combines the schema (Ajv) with semantic checks
+(unique ids, declared systems/references/licenses, relation and animation targets, asset paths
+confined to the package, 256 KB manifest limit). Every error has a JSON Pointer `path`:
+
+```ts
+import { validateManifestText } from "./packages/ivf/src/index.js";
+
+const result = validateManifestText(text); // { valid, errors: [{ path, message, kind }], manifest? }
+```
+
+Manifest TypeScript types are exported from `packages/ivf/src/types.ts`.
+
 ## Scripts
 
 ```bash
