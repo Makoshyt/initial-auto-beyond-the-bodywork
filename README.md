@@ -31,6 +31,10 @@ npm run dev:api        # API in watch mode (tsx)
 npm run ivf:validate   # IVF package validator CLI
 ```
 
+Tests use Vitest projects defined in `vitest.config.ts`: `node` (`packages/**`, `apps/api/**`,
+`tests/**`) and `web` (`apps/web/**`, jsdom + `@testing-library/jest-dom`). Run one project with
+`npx vitest run --project web`. The Vitest cache lives in `/tmp/vitest`.
+
 Some scripts point to modules delivered in upcoming tasks (web app, API server, IVF CLI).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 

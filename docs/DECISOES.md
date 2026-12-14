@@ -130,6 +130,6 @@
 - **Limitação:** módulos de outras pastas são importados por caminho relativo (sem aliases de pacote); `packages/ivf-examples` contém apenas dados e não tem tsconfig.
 
 ### D16 · Configuração do Vitest
-- **Escolha:** um único `vitest.config.ts` na raiz, ambiente `node` por padrão, `cacheDir: /tmp/vitest`, testes em `tests/`, `apps/**` e `packages/**`.
-- **Justificativa:** `node_modules` é somente leitura; um único runner cobre todo o monorepo. Testes de componentes usarão `// @vitest-environment jsdom` por arquivo.
-- **Limitação:** scripts `dev:web`, `dev:api` e `ivf:validate` apontam para módulos entregues nas próximas tarefas.
+- **Escolha:** um único `vitest.config.ts` na raiz com `cacheDir: /tmp/vitest` e dois projetos (`test.projects`): `node` (`tests/**`, `packages/**`, `apps/api/**`) e `web` (`apps/web/**/*.test.{ts,tsx}`, ambiente `jsdom`, plugin `@vitejs/plugin-react` e setup `tests/setup/dom.ts`, que registra `@testing-library/jest-dom/vitest` e faz `cleanup()` após cada teste). Testes de fumaça em cada pasta.
+- **Justificativa:** `node_modules` é somente leitura; um único `vitest run` cobre o monorepo, e o ambiente é decidido pela pasta, sem comentários por arquivo. `globals` fica desativado (imports explícitos), por isso o cleanup do Testing Library é registrado no setup.
+- **Limitação:** arquivos `*.test.tsx` de `apps/web` ficam fora do `tsc -b` (checados apenas pelo transform do Vitest); scripts `dev:web`, `dev:api` e `ivf:validate` apontam para módulos entregues nas próximas tarefas.
