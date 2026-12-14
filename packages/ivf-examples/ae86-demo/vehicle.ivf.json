@@ -1,0 +1,925 @@
+{
+  "ivfVersion": "0.1",
+  "id": "ae86-demo",
+  "name": {
+    "en": "Toyota AE86 Sprinter Trueno 4A-GE (demonstration)",
+    "pt-BR": "Toyota AE86 Sprinter Trueno 4A-GE (demonstração)"
+  },
+  "history": {
+    "en": "Compact rear-wheel-drive coupé of the 1980s, remembered for its twin-cam 4A-GE engine. This package is an educational demonstration: the geometry is procedural and not an exact replica, and every historical or technical statement is pending human review against the cited references.",
+    "pt-BR": "Cupê compacto de tração traseira dos anos 1980, lembrado pelo motor de duplo comando 4A-GE. Este pacote é uma demonstração educacional: a geometria é procedural e não é réplica exata, e toda afirmação histórica ou técnica aguarda revisão humana com base nas referências citadas."
+  },
+  "vehicle": {
+    "manufacturer": "Toyota",
+    "model": "Sprinter Trueno",
+    "generation": "AE86",
+    "version": "4A-GE (demonstration)",
+    "years": { "start": 1983, "end": 1987 }
+  },
+  "specs": [
+    {
+      "key": "engine.code",
+      "label": { "en": "Engine code", "pt-BR": "Código do motor" },
+      "value": "4A-GE",
+      "unit": "",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.layout",
+      "label": { "en": "Engine layout", "pt-BR": "Arranjo do motor" },
+      "value": "Inline-4, longitudinal, front",
+      "unit": "",
+      "sourceRef": "toyota-ae86-new-car-features",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.cylinders",
+      "label": { "en": "Cylinders", "pt-BR": "Cilindros" },
+      "value": 4,
+      "unit": "",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.valvesPerCylinder",
+      "label": { "en": "Valves per cylinder", "pt-BR": "Válvulas por cilindro" },
+      "value": 4,
+      "unit": "",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.valvetrain",
+      "label": { "en": "Valvetrain", "pt-BR": "Comando de válvulas" },
+      "value": "DOHC, belt-driven",
+      "unit": "",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.displacement",
+      "label": { "en": "Displacement", "pt-BR": "Cilindrada" },
+      "value": 1587,
+      "unit": "cm³",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.bore",
+      "label": { "en": "Bore", "pt-BR": "Diâmetro do cilindro" },
+      "value": 81,
+      "unit": "mm",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.stroke",
+      "label": { "en": "Stroke", "pt-BR": "Curso do pistão" },
+      "value": 77,
+      "unit": "mm",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "engine.firingOrder",
+      "label": { "en": "Firing order", "pt-BR": "Ordem de ignição" },
+      "value": "1-3-4-2",
+      "unit": "",
+      "sourceRef": "toyota-4age-repair-manual",
+      "status": "unverified"
+    },
+    {
+      "key": "drivetrain.layout",
+      "label": { "en": "Drive layout", "pt-BR": "Tração" },
+      "value": "Front engine, rear-wheel drive",
+      "unit": "",
+      "sourceRef": "toyota-ae86-new-car-features",
+      "status": "unverified"
+    }
+  ],
+  "systems": [
+    {
+      "id": "body",
+      "kind": "body",
+      "name": { "en": "Body", "pt-BR": "Carroceria" },
+      "description": {
+        "en": "Body shell and moving panels (demonstration geometry).",
+        "pt-BR": "Estrutura da carroceria e painéis móveis (geometria demonstrativa)."
+      }
+    },
+    {
+      "id": "wheels",
+      "kind": "wheels",
+      "name": { "en": "Wheels", "pt-BR": "Rodas" }
+    },
+    {
+      "id": "engine",
+      "kind": "engine",
+      "name": { "en": "Engine", "pt-BR": "Motor" },
+      "description": {
+        "en": "Four-cylinder twin-cam engine shown in simplified educational form.",
+        "pt-BR": "Motor de quatro cilindros e duplo comando, mostrado de forma simplificada e educacional."
+      }
+    },
+    {
+      "id": "exhaust",
+      "kind": "exhaust",
+      "name": { "en": "Exhaust", "pt-BR": "Escapamento" }
+    }
+  ],
+  "components": [
+    {
+      "id": "body-shell",
+      "system": "body",
+      "name": { "en": "Body shell", "pt-BR": "Carroceria" },
+      "function": {
+        "en": "Carries the mechanical systems and protects the occupants.",
+        "pt-BR": "Sustenta os sistemas mecânicos e protege os ocupantes."
+      },
+      "description": {
+        "en": "Simplified procedural body of a hatchback coupé. Demonstration geometry, not an exact replica.",
+        "pt-BR": "Carroceria procedural simplificada de um cupê hatchback. Geometria demonstrativa, não é réplica exata."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "nodeName": "Body_Shell",
+      "explodeOffset": [0, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "hide" }]
+    },
+    {
+      "id": "hood",
+      "system": "body",
+      "name": { "en": "Hood", "pt-BR": "Capô" },
+      "function": {
+        "en": "Covers the engine bay and gives access to the engine.",
+        "pt-BR": "Cobre o cofre do motor e dá acesso ao motor."
+      },
+      "description": {
+        "en": "Front panel hinged near the windshield in this demonstration.",
+        "pt-BR": "Painel dianteiro articulado perto do para-brisa nesta demonstração."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "relations": [
+        { "type": "part-of", "target": "body-shell", "sourceRef": "toyota-ae86-new-car-features", "status": "unverified" }
+      ],
+      "nodeName": "Body_Hood",
+      "explodeOffset": [0, 0.8, 0.3],
+      "interactions": [
+        { "type": "select" },
+        { "type": "hide" },
+        { "type": "open", "hinge": { "pivot": [0, 1.0, 0.75], "axis": "x", "angleDeg": -55 } }
+      ]
+    },
+    {
+      "id": "door-left",
+      "system": "body",
+      "name": { "en": "Left door", "pt-BR": "Porta esquerda" },
+      "function": {
+        "en": "Gives access to the cabin.",
+        "pt-BR": "Dá acesso à cabine."
+      },
+      "description": {
+        "en": "Left door hinged at its front edge in this demonstration.",
+        "pt-BR": "Porta esquerda articulada na borda dianteira nesta demonstração."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "relations": [
+        { "type": "part-of", "target": "body-shell", "sourceRef": "toyota-ae86-new-car-features", "status": "unverified" }
+      ],
+      "nodeName": "Body_Door_Left",
+      "explodeOffset": [0.8, 0, 0],
+      "interactions": [
+        { "type": "select" },
+        { "type": "hide" },
+        { "type": "open", "hinge": { "pivot": [0.82, 0.6, 0.55], "axis": "y", "angleDeg": 60 } }
+      ]
+    },
+    {
+      "id": "door-right",
+      "system": "body",
+      "name": { "en": "Right door", "pt-BR": "Porta direita" },
+      "function": {
+        "en": "Gives access to the cabin.",
+        "pt-BR": "Dá acesso à cabine."
+      },
+      "description": {
+        "en": "Right door hinged at its front edge in this demonstration.",
+        "pt-BR": "Porta direita articulada na borda dianteira nesta demonstração."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "relations": [
+        { "type": "part-of", "target": "body-shell", "sourceRef": "toyota-ae86-new-car-features", "status": "unverified" }
+      ],
+      "nodeName": "Body_Door_Right",
+      "explodeOffset": [-0.8, 0, 0],
+      "interactions": [
+        { "type": "select" },
+        { "type": "hide" },
+        { "type": "open", "hinge": { "pivot": [-0.82, 0.6, 0.55], "axis": "y", "angleDeg": -60 } }
+      ]
+    },
+    {
+      "id": "wheel-front-left",
+      "system": "wheels",
+      "name": { "en": "Front left wheel", "pt-BR": "Roda dianteira esquerda" },
+      "function": {
+        "en": "Supports the car and steers it.",
+        "pt-BR": "Apoia o carro e o direciona."
+      },
+      "description": {
+        "en": "Simplified wheel and tyre (demonstration geometry).",
+        "pt-BR": "Roda e pneu simplificados (geometria demonstrativa)."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "nodeName": "Wheel_Front_Left",
+      "explodeOffset": [0.5, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "wheel-front-right",
+      "system": "wheels",
+      "name": { "en": "Front right wheel", "pt-BR": "Roda dianteira direita" },
+      "function": {
+        "en": "Supports the car and steers it.",
+        "pt-BR": "Apoia o carro e o direciona."
+      },
+      "description": {
+        "en": "Simplified wheel and tyre (demonstration geometry).",
+        "pt-BR": "Roda e pneu simplificados (geometria demonstrativa)."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "nodeName": "Wheel_Front_Right",
+      "explodeOffset": [-0.5, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "wheel-rear-left",
+      "system": "wheels",
+      "name": { "en": "Rear left wheel", "pt-BR": "Roda traseira esquerda" },
+      "function": {
+        "en": "Supports the car and transmits drive to the road.",
+        "pt-BR": "Apoia o carro e transmite a tração ao solo."
+      },
+      "description": {
+        "en": "Simplified wheel and tyre (demonstration geometry).",
+        "pt-BR": "Roda e pneu simplificados (geometria demonstrativa)."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "nodeName": "Wheel_Rear_Left",
+      "explodeOffset": [0.5, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "wheel-rear-right",
+      "system": "wheels",
+      "name": { "en": "Rear right wheel", "pt-BR": "Roda traseira direita" },
+      "function": {
+        "en": "Supports the car and transmits drive to the road.",
+        "pt-BR": "Apoia o carro e transmite a tração ao solo."
+      },
+      "description": {
+        "en": "Simplified wheel and tyre (demonstration geometry).",
+        "pt-BR": "Roda e pneu simplificados (geometria demonstrativa)."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-ae86-new-car-features"],
+      "nodeName": "Wheel_Rear_Right",
+      "explodeOffset": [-0.5, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "engine-block",
+      "system": "engine",
+      "name": { "en": "Engine block", "pt-BR": "Bloco do motor" },
+      "function": {
+        "en": "Houses the cylinders and supports the crankshaft.",
+        "pt-BR": "Abriga os cilindros e sustenta o virabrequim."
+      },
+      "description": {
+        "en": "Main structure of the engine, with four cylinders in line in this demonstration.",
+        "pt-BR": "Estrutura principal do motor, com quatro cilindros em linha nesta demonstração."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "contains", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Coolant or oil leaks at the gasket faces.",
+            "pt-BR": "Vazamento de líquido de arrefecimento ou óleo nas faces de junta."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Block",
+      "explodeOffset": [0, 0, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }, { "type": "hide" }]
+    },
+    {
+      "id": "cylinder-head",
+      "system": "engine",
+      "name": { "en": "Cylinder head", "pt-BR": "Cabeçote" },
+      "function": {
+        "en": "Closes the cylinders and holds the valves and camshafts.",
+        "pt-BR": "Fecha os cilindros e abriga as válvulas e os comandos."
+      },
+      "description": {
+        "en": "Twin-cam head with the combustion chambers and intake and exhaust ports.",
+        "pt-BR": "Cabeçote de duplo comando com as câmaras de combustão e os dutos de admissão e escape."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "engine-block", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Head gasket failure may cause overheating, white exhaust smoke or loss of compression.",
+            "pt-BR": "Falha da junta do cabeçote pode causar superaquecimento, fumaça branca no escape ou perda de compressão."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Head",
+      "explodeOffset": [0, 0.8, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }, { "type": "hide" }]
+    },
+    {
+      "id": "valve-cover",
+      "system": "engine",
+      "name": { "en": "Valve cover", "pt-BR": "Tampa de válvulas" },
+      "function": {
+        "en": "Seals the top of the cylinder head and keeps oil inside.",
+        "pt-BR": "Veda o topo do cabeçote e mantém o óleo dentro."
+      },
+      "description": {
+        "en": "Cover over the camshafts and valve train.",
+        "pt-BR": "Tampa sobre os comandos e o trem de válvulas."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual"],
+      "relations": [
+        { "type": "mounted-on", "target": "cylinder-head", "sourceRef": "toyota-4age-repair-manual", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Oil seepage around the cover gasket.",
+            "pt-BR": "Vazamento de óleo ao redor da junta da tampa."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_ValveCover",
+      "explodeOffset": [0, 1.3, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }, { "type": "hide" }]
+    },
+    {
+      "id": "piston-1",
+      "system": "engine",
+      "name": { "en": "Piston 1", "pt-BR": "Pistão 1" },
+      "function": {
+        "en": "Transfers combustion pressure to the connecting rod.",
+        "pt-BR": "Transmite a pressão da combustão para a biela."
+      },
+      "description": {
+        "en": "Piston of cylinder 1, moving between top and bottom dead centre.",
+        "pt-BR": "Pistão do cilindro 1, que se move entre o ponto morto superior e o inferior."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "rod-1", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rings may cause oil consumption and blue exhaust smoke.",
+            "pt-BR": "Anéis gastos podem causar consumo de óleo e fumaça azulada no escape."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Piston_1",
+      "explodeOffset": [0, 0.45, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "piston-2",
+      "system": "engine",
+      "name": { "en": "Piston 2", "pt-BR": "Pistão 2" },
+      "function": {
+        "en": "Transfers combustion pressure to the connecting rod.",
+        "pt-BR": "Transmite a pressão da combustão para a biela."
+      },
+      "description": {
+        "en": "Piston of cylinder 2, moving between top and bottom dead centre.",
+        "pt-BR": "Pistão do cilindro 2, que se move entre o ponto morto superior e o inferior."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "rod-2", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rings may cause oil consumption and blue exhaust smoke.",
+            "pt-BR": "Anéis gastos podem causar consumo de óleo e fumaça azulada no escape."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Piston_2",
+      "explodeOffset": [0, 0.45, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "piston-3",
+      "system": "engine",
+      "name": { "en": "Piston 3", "pt-BR": "Pistão 3" },
+      "function": {
+        "en": "Transfers combustion pressure to the connecting rod.",
+        "pt-BR": "Transmite a pressão da combustão para a biela."
+      },
+      "description": {
+        "en": "Piston of cylinder 3, moving between top and bottom dead centre.",
+        "pt-BR": "Pistão do cilindro 3, que se move entre o ponto morto superior e o inferior."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "rod-3", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rings may cause oil consumption and blue exhaust smoke.",
+            "pt-BR": "Anéis gastos podem causar consumo de óleo e fumaça azulada no escape."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Piston_3",
+      "explodeOffset": [0, 0.45, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "piston-4",
+      "system": "engine",
+      "name": { "en": "Piston 4", "pt-BR": "Pistão 4" },
+      "function": {
+        "en": "Transfers combustion pressure to the connecting rod.",
+        "pt-BR": "Transmite a pressão da combustão para a biela."
+      },
+      "description": {
+        "en": "Piston of cylinder 4, moving between top and bottom dead centre.",
+        "pt-BR": "Pistão do cilindro 4, que se move entre o ponto morto superior e o inferior."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "rod-4", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rings may cause oil consumption and blue exhaust smoke.",
+            "pt-BR": "Anéis gastos podem causar consumo de óleo e fumaça azulada no escape."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Piston_4",
+      "explodeOffset": [0, 0.45, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "rod-1",
+      "system": "engine",
+      "name": { "en": "Connecting rod 1", "pt-BR": "Biela 1" },
+      "function": {
+        "en": "Converts the piston's linear motion into crankshaft rotation.",
+        "pt-BR": "Converte o movimento linear do pistão em rotação do virabrequim."
+      },
+      "description": {
+        "en": "Rod linking piston 1 to its crankpin.",
+        "pt-BR": "Haste que liga o pistão 1 ao seu moente."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rod bearings may cause a knocking noise that rises with engine speed.",
+            "pt-BR": "Bronzinas de biela gastas podem causar batida que aumenta com a rotação."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Rod_1",
+      "explodeOffset": [0, -0.3, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "rod-2",
+      "system": "engine",
+      "name": { "en": "Connecting rod 2", "pt-BR": "Biela 2" },
+      "function": {
+        "en": "Converts the piston's linear motion into crankshaft rotation.",
+        "pt-BR": "Converte o movimento linear do pistão em rotação do virabrequim."
+      },
+      "description": {
+        "en": "Rod linking piston 2 to its crankpin.",
+        "pt-BR": "Haste que liga o pistão 2 ao seu moente."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rod bearings may cause a knocking noise that rises with engine speed.",
+            "pt-BR": "Bronzinas de biela gastas podem causar batida que aumenta com a rotação."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Rod_2",
+      "explodeOffset": [0, -0.3, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "rod-3",
+      "system": "engine",
+      "name": { "en": "Connecting rod 3", "pt-BR": "Biela 3" },
+      "function": {
+        "en": "Converts the piston's linear motion into crankshaft rotation.",
+        "pt-BR": "Converte o movimento linear do pistão em rotação do virabrequim."
+      },
+      "description": {
+        "en": "Rod linking piston 3 to its crankpin.",
+        "pt-BR": "Haste que liga o pistão 3 ao seu moente."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rod bearings may cause a knocking noise that rises with engine speed.",
+            "pt-BR": "Bronzinas de biela gastas podem causar batida que aumenta com a rotação."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Rod_3",
+      "explodeOffset": [0, -0.3, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "rod-4",
+      "system": "engine",
+      "name": { "en": "Connecting rod 4", "pt-BR": "Biela 4" },
+      "function": {
+        "en": "Converts the piston's linear motion into crankshaft rotation.",
+        "pt-BR": "Converte o movimento linear do pistão em rotação do virabrequim."
+      },
+      "description": {
+        "en": "Rod linking piston 4 to its crankpin.",
+        "pt-BR": "Haste que liga o pistão 4 ao seu moente."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "connects-to", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn rod bearings may cause a knocking noise that rises with engine speed.",
+            "pt-BR": "Bronzinas de biela gastas podem causar batida que aumenta com a rotação."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Rod_4",
+      "explodeOffset": [0, -0.3, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "crankshaft",
+      "system": "engine",
+      "name": { "en": "Crankshaft", "pt-BR": "Virabrequim" },
+      "function": {
+        "en": "Turns the reciprocating motion of the pistons into rotation and drives the camshafts.",
+        "pt-BR": "Transforma o movimento alternado dos pistões em rotação e aciona os comandos."
+      },
+      "description": {
+        "en": "Shaft with offset crankpins, one per cylinder, supported by main bearings in the block.",
+        "pt-BR": "Eixo com moentes deslocados, um por cilindro, apoiado em mancais no bloco."
+      },
+      "status": "unverified",
+      "sourceRefs": ["heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "engine-block", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" },
+        {
+          "type": "drives",
+          "target": "camshaft-intake",
+          "description": {
+            "en": "Through the timing belt, at half crankshaft speed.",
+            "pt-BR": "Pela correia dentada, na metade da rotação do virabrequim."
+          },
+          "sourceRef": "heywood-ice-fundamentals",
+          "status": "unverified"
+        },
+        {
+          "type": "drives",
+          "target": "camshaft-exhaust",
+          "description": {
+            "en": "Through the timing belt, at half crankshaft speed.",
+            "pt-BR": "Pela correia dentada, na metade da rotação do virabrequim."
+          },
+          "sourceRef": "heywood-ice-fundamentals",
+          "status": "unverified"
+        }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn main bearings may cause a deep knocking noise and low oil pressure.",
+            "pt-BR": "Mancais gastos podem causar batida grave e baixa pressão de óleo."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Crankshaft",
+      "explodeOffset": [0, -0.6, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "camshaft-intake",
+      "system": "engine",
+      "name": { "en": "Intake camshaft", "pt-BR": "Comando de admissão" },
+      "function": {
+        "en": "Opens and closes the intake valves at the right moment of the cycle.",
+        "pt-BR": "Abre e fecha as válvulas de admissão no momento certo do ciclo."
+      },
+      "description": {
+        "en": "Shaft with one cam lobe per intake valve, turning at half crankshaft speed.",
+        "pt-BR": "Eixo com um ressalto por válvula de admissão, girando na metade da rotação do virabrequim."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "cylinder-head", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" },
+        { "type": "driven-by", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn lobes or a slipped timing belt may cause rough running and power loss.",
+            "pt-BR": "Ressaltos gastos ou correia dentada fora do ponto podem causar funcionamento irregular e perda de potência."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Camshaft_Intake",
+      "explodeOffset": [-0.15, 1.05, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "camshaft-exhaust",
+      "system": "engine",
+      "name": { "en": "Exhaust camshaft", "pt-BR": "Comando de escape" },
+      "function": {
+        "en": "Opens and closes the exhaust valves at the right moment of the cycle.",
+        "pt-BR": "Abre e fecha as válvulas de escape no momento certo do ciclo."
+      },
+      "description": {
+        "en": "Shaft with one cam lobe per exhaust valve, turning at half crankshaft speed.",
+        "pt-BR": "Eixo com um ressalto por válvula de escape, girando na metade da rotação do virabrequim."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "cylinder-head", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" },
+        { "type": "driven-by", "target": "crankshaft", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Worn lobes or a slipped timing belt may cause rough running and power loss.",
+            "pt-BR": "Ressaltos gastos ou correia dentada fora do ponto podem causar funcionamento irregular e perda de potência."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_Camshaft_Exhaust",
+      "explodeOffset": [0.15, 1.05, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }]
+    },
+    {
+      "id": "intake-manifold",
+      "system": "engine",
+      "name": { "en": "Intake manifold", "pt-BR": "Coletor de admissão" },
+      "function": {
+        "en": "Distributes the incoming air to each cylinder.",
+        "pt-BR": "Distribui o ar admitido para cada cilindro."
+      },
+      "description": {
+        "en": "Set of runners connecting the throttle body to the intake ports of the head.",
+        "pt-BR": "Conjunto de dutos que liga o corpo de borboleta aos dutos de admissão do cabeçote."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "cylinder-head", "sourceRef": "toyota-4age-repair-manual", "status": "unverified" },
+        { "type": "feeds", "target": "cylinder-head", "sourceRef": "heywood-ice-fundamentals", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "Vacuum leaks may cause an unstable idle.",
+            "pt-BR": "Entradas de ar falso podem causar marcha lenta instável."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Engine_IntakeManifold",
+      "explodeOffset": [-0.6, 0.6, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }, { "type": "hide" }]
+    },
+    {
+      "id": "exhaust-manifold",
+      "system": "exhaust",
+      "name": { "en": "Exhaust manifold", "pt-BR": "Coletor de escape" },
+      "function": {
+        "en": "Collects the exhaust gases from each cylinder and sends them to the exhaust system.",
+        "pt-BR": "Recolhe os gases de escape de cada cilindro e os envia ao sistema de escapamento."
+      },
+      "description": {
+        "en": "Pipes bolted to the exhaust ports of the head (simplified).",
+        "pt-BR": "Tubos fixados aos dutos de escape do cabeçote (simplificado)."
+      },
+      "status": "unverified",
+      "sourceRefs": ["toyota-4age-repair-manual", "heywood-ice-fundamentals"],
+      "relations": [
+        { "type": "mounted-on", "target": "cylinder-head", "sourceRef": "toyota-4age-repair-manual", "status": "unverified" }
+      ],
+      "failureSymptoms": [
+        {
+          "description": {
+            "en": "A cracked manifold or leaking gasket may cause a ticking noise when cold.",
+            "pt-BR": "Coletor trincado ou junta com vazamento pode causar estalos com o motor frio."
+          },
+          "sourceRef": "toyota-4age-repair-manual",
+          "status": "unverified"
+        }
+      ],
+      "nodeName": "Exhaust_Manifold",
+      "explodeOffset": [0.6, 0.4, 0],
+      "interactions": [{ "type": "select" }, { "type": "isolate" }, { "type": "hide" }]
+    }
+  ],
+  "cameras": [
+    {
+      "id": "exterior-three-quarter",
+      "label": { "en": "Three-quarter front", "pt-BR": "Três quartos dianteira" },
+      "mode": "exterior",
+      "position": [4.5, 1.8, 5],
+      "target": [0, 0.6, 0],
+      "fov": 40,
+      "minDistance": 3,
+      "maxDistance": 12
+    },
+    {
+      "id": "engine-bay",
+      "label": { "en": "Engine bay", "pt-BR": "Cofre do motor" },
+      "mode": "engine",
+      "position": [1.6, 2.2, 3.2],
+      "target": [0, 0.7, 1.4],
+      "fov": 35,
+      "minDistance": 1,
+      "maxDistance": 6
+    },
+    {
+      "id": "exploded-engine",
+      "label": { "en": "Exploded engine", "pt-BR": "Motor explodido" },
+      "mode": "exploded",
+      "position": [3, 2.5, 4],
+      "target": [0, 0.9, 1.4],
+      "fov": 40,
+      "minDistance": 1.5,
+      "maxDistance": 10
+    }
+  ],
+  "animations": [
+    {
+      "id": "four-stroke-cycle",
+      "type": "four-stroke-cycle",
+      "label": {
+        "en": "Four-stroke cycle (educational animation, not a physical simulation)",
+        "pt-BR": "Ciclo de quatro tempos (animação educacional, não é simulação física)"
+      },
+      "targets": [
+        "piston-1",
+        "piston-2",
+        "piston-3",
+        "piston-4",
+        "rod-1",
+        "rod-2",
+        "rod-3",
+        "rod-4",
+        "crankshaft",
+        "camshaft-intake",
+        "camshaft-exhaust"
+      ],
+      "params": {
+        "cylinders": 4,
+        "firingOrder": [1, 3, 4, 2],
+        "crankRadius": 0.04,
+        "rodLength": 0.13,
+        "cycleSeconds": 2,
+        "axis": "z"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "ae86-demo-geometry",
+      "path": "procedural:ae86-demo",
+      "license": "initial-auto-mit",
+      "demonstration": true,
+      "description": {
+        "en": "Demonstration geometry — not an exact replica",
+        "pt-BR": "Geometria demonstrativa — não é réplica exata"
+      }
+    }
+  ],
+  "licenses": [
+    {
+      "id": "initial-auto-mit",
+      "spdx": "MIT",
+      "holder": "INITIAL AUTO contributors",
+      "attribution": "Procedural demonstration geometry and texts written for the INITIAL AUTO project. Toyota, AE86, Sprinter Trueno and 4A-GE are trademarks of their owners; this project is not affiliated with or endorsed by them."
+    }
+  ],
+  "references": [
+    {
+      "id": "toyota-4age-repair-manual",
+      "kind": "manual",
+      "title": "4A-GE engine repair manual (edition and publication number to be confirmed by human review)",
+      "publisher": "Toyota Motor Corporation",
+      "locator": "to be confirmed"
+    },
+    {
+      "id": "toyota-ae86-new-car-features",
+      "kind": "manual",
+      "title": "Corolla Levin / Sprinter Trueno (AE86) new car features (edition to be confirmed by human review)",
+      "publisher": "Toyota Motor Corporation",
+      "locator": "to be confirmed"
+    },
+    {
+      "id": "heywood-ice-fundamentals",
+      "kind": "book",
+      "title": "Internal Combustion Engine Fundamentals",
+      "author": "John B. Heywood",
+      "publisher": "McGraw-Hill",
+      "year": 1988,
+      "locator": "to be confirmed (chapters on engine design and operating parameters)"
+    }
+  ]
+}
