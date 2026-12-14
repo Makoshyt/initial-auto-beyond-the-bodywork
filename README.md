@@ -40,6 +40,20 @@ const result = validateManifestText(text); // { valid, errors: [{ path, message,
 
 Manifest TypeScript types are exported from `packages/ivf/src/types.ts`.
 
+### Validation CLI
+
+```bash
+npm run ivf:validate -- packages/ivf-examples            # every *.ivf.json, recursively
+npm run ivf:validate -- packages/ivf-examples/ae86-demo/vehicle.ivf.json
+```
+
+The CLI (`packages/ivf/src/cli.ts`, run with `tsx`) prints one line per manifest and one line per
+error (`<json-pointer> [kind] message`), then `N valid, M invalid`. Exit codes: `0` all valid,
+`1` any invalid manifest / missing path / no manifest found, `2` usage error. It only reads files:
+it never executes package content, never follows symbolic links, checks the manifest size before
+parsing, verifies `.glb` assets (size limit, declared `bytes` and `sha256`) without parsing them and
+escapes terminal control characters coming from packages.
+
 ## Scripts
 
 ```bash
@@ -48,14 +62,14 @@ npm run typecheck      # tsc -b (project references)
 npm run build          # typecheck + vite build of apps/web
 npm run dev:web        # Vite dev server for apps/web
 npm run dev:api        # API in watch mode (tsx)
-npm run ivf:validate   # IVF package validator CLI
+npm run ivf:validate -- <dir|file>   # IVF package validator CLI
 ```
 
 Tests use Vitest projects defined in `vitest.config.ts`: `node` (`packages/**`, `apps/api/**`,
 `tests/**`) and `web` (`apps/web/**`, jsdom + `@testing-library/jest-dom`). Run one project with
 `npx vitest run --project web`. The Vitest cache lives in `/tmp/vitest`.
 
-Some scripts point to modules delivered in upcoming tasks (web app, API server, IVF CLI).
+Some scripts point to modules delivered in upcoming tasks (web app, API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
 ## License
