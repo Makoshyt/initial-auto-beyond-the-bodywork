@@ -17,10 +17,13 @@ Single `package.json` at the root (no npm workspaces); TypeScript project refere
 | `apps/api` | Fastify REST catalog API (PostgreSQL) |
 | `packages/ivf` | IVF specification, JSON Schema, validator and CLI |
 | `packages/ivf-examples` | Example IVF packages (e.g. `ae86-demo`) |
-| `docs` | Documentation (pt-BR, e.g. `docs/pt-BR/01-discovery.md`), decisions (`docs/DECISOES.md`) |
+| `docs` | Documentation (pt-BR, e.g. `docs/pt-BR/01-discovery.md`), IVF spec in English (`docs/ivf/SPEC.md`), decisions (`docs/DECISOES.md`) |
 | `tests` | Cross-cutting tests (repository structure, integration) |
 
 ## IVF schema
+
+The full format specification (structure, versioning, security rules, annotated example and how to
+add a vehicle via pull request) is [`docs/ivf/SPEC.md`](docs/ivf/SPEC.md).
 
 The IVF 0.1 manifest contract is the JSON Schema (draft 2020-12) at
 [`packages/ivf/schema/ivf-0.1.schema.json`](packages/ivf/schema/ivf-0.1.schema.json). It is
