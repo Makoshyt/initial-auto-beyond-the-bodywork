@@ -1,0 +1,31 @@
+/* Tailwind CSS v4 (via @tailwindcss/vite). Class scanning is limited to apps/web. */
+@import "tailwindcss" source("../");
+
+/* Base tokens; the full design system is defined in a later task. */
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-ink: #0d0f12;
+  --color-panel: #171a1f;
+  --color-paper: #f2efe8;
+  --color-muted: #a7abb3;
+  --color-accent: #ff5a1f;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -9,9 +9,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev:web": "vite apps/web",
+    "dev:web": "vite",
     "dev:api": "tsx watch apps/api/src/index.ts",
-    "build": "tsc -b && vite build apps/web",
+    "build": "tsc -b && vite build",
+    "preview:web": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "ivf:validate": "tsx packages/ivf/src/cli.ts"

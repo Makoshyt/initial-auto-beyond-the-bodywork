@@ -57,6 +57,27 @@ it never executes package content, never follows symbolic links, checks the mani
 parsing, verifies `.glb` assets (size limit, declared `bytes` and `sha256`) without parsing them and
 escapes terminal control characters coming from packages.
 
+## Web app
+
+`apps/web` is a React + Vite SPA styled with Tailwind CSS v4 (`@tailwindcss/vite`). The Vite
+configuration lives at the root (`vite.config.ts`, `root: apps/web`, build output `dist/web`).
+Routes (`apps/web/src/routes.tsx`) are code-split with `React.lazy`:
+
+| Path | Page |
+| --- | --- |
+| `/` | Landing (static, no WebGL / three.js) |
+| `/garage` | Virtual garage |
+| `/garage/:vehicleId` | Vehicle technical sheet |
+| `/explore/:vehicleId` | 3D explorer |
+| `/about` | About the project |
+| anything else | 404 page (also for invalid vehicle ids) |
+
+```bash
+npm run dev:web        # http://127.0.0.1:5173
+npm run build          # outputs dist/web
+npm run preview:web    # http://127.0.0.1:4173
+```
+
 ## Scripts
 
 ```bash
@@ -64,6 +85,7 @@ npm test               # vitest run (no network needed)
 npm run typecheck      # tsc -b (project references)
 npm run build          # typecheck + vite build of apps/web
 npm run dev:web        # Vite dev server for apps/web
+npm run preview:web    # preview the production build
 npm run dev:api        # API in watch mode (tsx)
 npm run ivf:validate -- <dir|file>   # IVF package validator CLI
 ```
@@ -77,7 +99,7 @@ must be valid, and a shared catalogue of invalid manifests (extra field, unknown
 `sourceRef`, `../x.glb` asset path, `javascript:` URL, duplicate id, manifest above 256 KB) must be
 rejected with the JSON Pointer of the error, both by the validator and by the CLI (exit codes 0/1/2).
 
-Some scripts point to modules delivered in upcoming tasks (web app, API server).
+Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
 ## License
