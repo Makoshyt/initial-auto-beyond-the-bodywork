@@ -102,6 +102,14 @@ rejected with the JSON Pointer of the error, both by the validator and by the CL
 Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
+## Design system
+
+Design tokens (palette, fluid type scale, 12-column editorial grid, spacing, motion, visible focus)
+live in `apps/web/src/styles.css` (Tailwind CSS v4 `@theme`) and are mirrored in
+`apps/web/src/design/tokens.ts`. Fonts are self-hosted (Archivo Variable with width axis,
+JetBrains Mono) with `font-display: swap`. Contrast pairs are computed with the WCAG formula and
+documented in [`docs/pt-BR/03-design-system.md`](docs/pt-BR/03-design-system.md).
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

@@ -8,11 +8,11 @@ export default function LandingPage() {
   return (
     <section aria-labelledby="landing-title" className="mx-auto max-w-4xl py-16">
       <title>INITIAL AUTO — Beyond the Bodywork</title>
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">INITIAL AUTO</p>
-      <h1 id="landing-title" className="mt-4 text-5xl font-black uppercase leading-none md:text-7xl">
+      <p className="type-eyebrow text-accent">INITIAL AUTO</p>
+      <h1 id="landing-title" className="type-display mt-4">
         Beyond the Bodywork
       </h1>
-      <p className="mt-6 max-w-2xl text-lg text-muted">
+      <p className="mt-6 max-w-(--container-measure) text-lead text-muted">
         Explore vehicles in 3D, open their components, take engines apart in an exploded view and
         understand how they work.
       </p>
