@@ -17,7 +17,7 @@ Single `package.json` at the root (no npm workspaces); TypeScript project refere
 | `apps/api` | Fastify REST catalog API (PostgreSQL) |
 | `packages/ivf` | IVF specification, JSON Schema, validator and CLI |
 | `packages/ivf-examples` | Example IVF packages (e.g. `ae86-demo`) |
-| `docs` | Documentation (pt-BR), decisions (`docs/DECISOES.md`) |
+| `docs` | Documentation (pt-BR, e.g. `docs/pt-BR/01-discovery.md`), decisions (`docs/DECISOES.md`) |
 | `tests` | Cross-cutting tests (repository structure, integration) |
 
 ## Scripts

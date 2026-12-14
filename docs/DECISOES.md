@@ -133,3 +133,8 @@
 - **Escolha:** um único `vitest.config.ts` na raiz com `cacheDir: /tmp/vitest` e dois projetos (`test.projects`): `node` (`tests/**`, `packages/**`, `apps/api/**`) e `web` (`apps/web/**/*.test.{ts,tsx}`, ambiente `jsdom`, plugin `@vitejs/plugin-react` e setup `tests/setup/dom.ts`, que registra `@testing-library/jest-dom/vitest` e faz `cleanup()` após cada teste). Testes de fumaça em cada pasta.
 - **Justificativa:** `node_modules` é somente leitura; um único `vitest run` cobre o monorepo, e o ambiente é decidido pela pasta, sem comentários por arquivo. `globals` fica desativado (imports explícitos), por isso o cleanup do Testing Library é registrado no setup.
 - **Limitação:** arquivos `*.test.tsx` de `apps/web` ficam fora do `tsc -b` (checados apenas pelo transform do Vitest); scripts `dev:web`, `dev:api` e `ivf:validate` apontam para módulos entregues nas próximas tarefas.
+
+### D17 · Discovery qualitativo por categorias
+- **Escolha:** `docs/pt-BR/01-discovery.md` analisa categorias de concorrentes (configuradores, visualizadores de motor, galerias 3D) sem citar produtos por nome; toda afirmação sobre terceiros leva o marcador **a verificar**, objetivos de performance são rotulados como **meta** (não medidos) e há uma tabela "Registro de verificação" para confirmar itens com fonte via pull request. Um teste (`tests/docs-discovery.test.ts`) garante as seções exigidas, a presença de "a verificar" e a ausência de percentuais e cifras de mercado.
+- **Justificativa:** sem rede não é possível citar fontes; nomear produtos ou atribuir números seria afirmação factual sem fonte.
+- **Limitação:** o teste só detecta padrões numéricos óbvios; a revisão humana continua necessária para afirmações qualitativas.
