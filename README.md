@@ -69,6 +69,11 @@ Tests use Vitest projects defined in `vitest.config.ts`: `node` (`packages/**`, 
 `tests/**`) and `web` (`apps/web/**`, jsdom + `@testing-library/jest-dom`). Run one project with
 `npx vitest run --project web`. The Vitest cache lives in `/tmp/vitest`.
 
+IVF acceptance tests live in `tests/ivf/` (`npx vitest run tests/ivf`): the `ae86-demo` example
+must be valid, and a shared catalogue of invalid manifests (extra field, unknown relation target or
+`sourceRef`, `../x.glb` asset path, `javascript:` URL, duplicate id, manifest above 256 KB) must be
+rejected with the JSON Pointer of the error, both by the validator and by the CLI (exit codes 0/1/2).
+
 Some scripts point to modules delivered in upcoming tasks (web app, API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
