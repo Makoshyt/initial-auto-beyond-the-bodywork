@@ -41,3 +41,7 @@ PostgreSQL integration tests run only when `DATABASE_URL` is set in the environm
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
+Only CC0 1.0 and CC BY 4.0 assets (or the project's own procedural geometry) are accepted; NC/ND
+licenses and game rips are rejected. See the 3D model and license policy in
+[`docs/pt-BR/02-modelos-3d-e-licencas.md`](docs/pt-BR/02-modelos-3d-e-licencas.md).
+The MVP vehicle uses *Demonstration geometry — not an exact replica*.

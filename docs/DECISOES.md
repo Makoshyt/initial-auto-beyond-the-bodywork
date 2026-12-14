@@ -138,3 +138,8 @@
 - **Escolha:** `docs/pt-BR/01-discovery.md` analisa categorias de concorrentes (configuradores, visualizadores de motor, galerias 3D) sem citar produtos por nome; toda afirmação sobre terceiros leva o marcador **a verificar**, objetivos de performance são rotulados como **meta** (não medidos) e há uma tabela "Registro de verificação" para confirmar itens com fonte via pull request. Um teste (`tests/docs-discovery.test.ts`) garante as seções exigidas, a presença de "a verificar" e a ausência de percentuais e cifras de mercado.
 - **Justificativa:** sem rede não é possível citar fontes; nomear produtos ou atribuir números seria afirmação factual sem fonte.
 - **Limitação:** o teste só detecta padrões numéricos óbvios; a revisão humana continua necessária para afirmações qualitativas.
+
+### D18 · Política de modelos 3D e licenças
+- **Escolha:** `docs/pt-BR/02-modelos-3d-e-licencas.md` define critérios de aceitação (autoria, licença, redistribuição, modificação, atribuição, hospedagem pública), aceita só CC0 1.0, CC BY 4.0, obra própria publicada nessas licenças e geometria procedural do projeto (MIT); rejeita NC, ND, ripagens de jogos, licenças de loja sem redistribuição e licença ausente; CC BY-SA exige ADR antes do primeiro uso. O MVP usa geometria procedural própria rotulada "Demonstration geometry — not an exact replica". O teste `tests/docs-licenciamento-3d.test.ts` garante seções, licenças, checklist e o rótulo.
+- **Justificativa:** o repositório é público e o pipeline sempre gera obra derivada, então redistribuição e modificação são obrigatórias; sem rede não há como verificar licenças de terceiros (D5).
+- **Limitação:** a política não é aconselhamento jurídico; a verificação de cada ativo é manual, feita pelo mantenedor no pull request.
