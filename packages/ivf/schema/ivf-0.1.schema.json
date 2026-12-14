@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "INITIAL Vehicle Format (IVF) 0.1 manifest",
+  "description": "Declarative manifest of an IVF package. Packages carry no scripts, shaders or external asset URLs; only the animation types listed here are allowed. Cross-references (sourceRef, system, target, license) are checked by the semantic validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ivfVersion", "id", "vehicle", "specs", "systems", "components", "assets", "licenses", "references"],
+  "properties": {
+    "ivfVersion": { "type": "string", "const": "0.1" },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "$ref": "#/$defs/i18nShort" },
+    "history": { "$ref": "#/$defs/i18nLong" },
+    "vehicle": { "$ref": "#/$defs/vehicle" },
+    "specs": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/spec" }
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/system" }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "cameras": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/camera" }
+    },
+    "animations": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/animation" }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/asset" }
+    },
+    "licenses": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/license" }
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/reference" }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "description": "Lowercase identifier: letters, digits and single hyphens.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "shortText": {
+      "description": "Single-line text without control characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+    },
+    "longText": {
+      "description": "Multi-line text; tabs and line breaks allowed, other control characters forbidden.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "^[^\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]*$"
+    },
+    "localeCode": {
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
+    },
+    "i18nShort": {
+      "description": "Localized short text by locale; English ('en') is mandatory (fallback).",
+      "type": "object",
+      "required": ["en"],
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/localeCode" },
+      "additionalProperties": { "$ref": "#/$defs/shortText" }
+    },
+    "i18nLong": {
+      "description": "Localized long text by locale; English ('en') is mandatory (fallback).",
+      "type": "object",
+      "required": ["en"],
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/localeCode" },
+      "additionalProperties": { "$ref": "#/$defs/longText" }
+    },
+    "httpsUrl": {
+      "description": "Only https URLs (no javascript:, data:, file: or other schemes, no whitespace or quotes).",
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]{1,5})?(?:[/?#][^\\s<>\"'`\\\\]*)?$"
+    },
+    "status": {
+      "description": "Every value starts 'unverified'; 'verified' requires a cited source after human review.",
+      "type": "string",
+      "enum": ["verified", "unverified"]
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number", "minimum": -1000, "maximum": 1000 }
+    },
+    "nodeName": {
+      "description": "Name of the node in the glTF scene (or procedural scene).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:-]*$"
+    },
+    "year": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manufacturer", "model", "generation", "version", "years"],
+      "properties": {
+        "manufacturer": { "$ref": "#/$defs/shortText" },
+        "model": { "$ref": "#/$defs/shortText" },
+        "generation": { "$ref": "#/$defs/shortText" },
+        "version": { "$ref": "#/$defs/shortText" },
+        "years": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start"],
+          "properties": {
+            "start": { "$ref": "#/$defs/year" },
+            "end": { "$ref": "#/$defs/year" }
+          }
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "unit", "status"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-z][a-zA-Z0-9]*)*$"
+        },
+        "label": { "$ref": "#/$defs/i18nShort" },
+        "value": {
+          "oneOf": [
+            { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+            { "$ref": "#/$defs/shortText" }
+          ]
+        },
+        "unit": {
+          "description": "Unit symbol (e.g. 'kW', 'N·m', 'kg'); empty string for dimensionless values.",
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+        },
+        "sourceRef": { "$ref": "#/$defs/slug" },
+        "status": { "$ref": "#/$defs/status" }
+      },
+      "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+      "then": { "required": ["sourceRef"] }
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "body",
+            "chassis",
+            "engine",
+            "transmission",
+            "suspension",
+            "brakes",
+            "steering",
+            "wheels",
+            "electrical",
+            "cooling",
+            "fuel",
+            "exhaust",
+            "interior"
+          ]
+        },
+        "name": { "$ref": "#/$defs/i18nShort" },
+        "description": { "$ref": "#/$defs/i18nLong" }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "target"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "drives",
+            "driven-by",
+            "connects-to",
+            "mounted-on",
+            "contains",
+            "part-of",
+            "controls",
+            "feeds",
+            "cools",
+            "lubricates"
+          ]
+        },
+        "target": { "$ref": "#/$defs/slug" },
+        "description": { "$ref": "#/$defs/i18nLong" },
+        "sourceRef": { "$ref": "#/$defs/slug" },
+        "status": { "$ref": "#/$defs/status" }
+      },
+      "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+      "then": { "required": ["sourceRef"] }
+    },
+    "failureSymptom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "status"],
+      "properties": {
+        "description": { "$ref": "#/$defs/i18nLong" },
+        "sourceRef": { "$ref": "#/$defs/slug" },
+        "status": { "$ref": "#/$defs/status" }
+      },
+      "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+      "then": { "required": ["sourceRef"] }
+    },
+    "hinge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pivot", "axis", "angleDeg"],
+      "properties": {
+        "pivot": { "$ref": "#/$defs/vec3" },
+        "axis": { "type": "string", "enum": ["x", "y", "z"] },
+        "angleDeg": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["select", "isolate", "hide", "open"] },
+        "hinge": { "$ref": "#/$defs/hinge" }
+      },
+      "if": { "properties": { "type": { "const": "open" } }, "required": ["type"] },
+      "then": { "required": ["hinge"] }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "system", "name", "function", "description", "nodeName", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "system": { "$ref": "#/$defs/slug" },
+        "name": { "$ref": "#/$defs/i18nShort" },
+        "function": { "$ref": "#/$defs/i18nLong" },
+        "description": { "$ref": "#/$defs/i18nLong" },
+        "status": { "$ref": "#/$defs/status" },
+        "sourceRefs": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "relations": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/relation" }
+        },
+        "failureSymptoms": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/failureSymptom" }
+        },
+        "nodeName": { "$ref": "#/$defs/nodeName" },
+        "explodeOffset": { "$ref": "#/$defs/vec3" },
+        "interactions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/interaction" }
+        }
+      },
+      "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
+      "then": { "required": ["sourceRefs"], "properties": { "sourceRefs": { "minItems": 1 } } }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "position", "target"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "label": { "$ref": "#/$defs/i18nShort" },
+        "mode": {
+          "type": "string",
+          "enum": ["exterior", "engine", "exploded", "transmission", "suspension", "brakes"]
+        },
+        "position": { "$ref": "#/$defs/vec3" },
+        "target": { "$ref": "#/$defs/vec3" },
+        "fov": { "type": "number", "minimum": 10, "maximum": 120 },
+        "minDistance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+        "maxDistance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }
+      }
+    },
+    "animationParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cylinders": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "firingOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1, "maximum": 16 }
+        },
+        "crankRadius": {
+          "description": "Crank radius in scene units (educational proportion, not a technical spec).",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "rodLength": {
+          "description": "Connecting rod length in scene units (educational proportion, not a technical spec).",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "cycleSeconds": { "type": "number", "minimum": 0.5, "maximum": 60 },
+        "axis": { "type": "string", "enum": ["x", "y", "z"] },
+        "angleDeg": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "animation": {
+      "description": "Declarative animation. Only the listed types exist; there are no scripts or expressions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "label", "targets"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "type": { "type": "string", "enum": ["four-stroke-cycle", "crank-rotation", "hinge"] },
+        "label": { "$ref": "#/$defs/i18nShort" },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/slug" }
+        },
+        "params": { "$ref": "#/$defs/animationParams" }
+      },
+      "if": { "properties": { "type": { "const": "four-stroke-cycle" } }, "required": ["type"] },
+      "then": {
+        "required": ["params"],
+        "properties": {
+          "params": { "required": ["cylinders", "firingOrder", "crankRadius", "rodLength"] }
+        }
+      }
+    },
+    "glbPath": {
+      "description": "Relative path to a .glb inside the package: no leading '/', no scheme, no backslash and no '..'.",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}/){0,7}[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}\\.glb$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "proceduralPath": {
+      "description": "Geometry generated by the project's own code, identified as 'procedural:<id>'.",
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^procedural:[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "license"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "path": {
+          "oneOf": [{ "$ref": "#/$defs/glbPath" }, { "$ref": "#/$defs/proceduralPath" }]
+        },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 26214400 },
+        "license": { "$ref": "#/$defs/slug" },
+        "demonstration": {
+          "description": "True when the geometry is demonstrative and not an exact replica.",
+          "type": "boolean"
+        },
+        "description": { "$ref": "#/$defs/i18nShort" }
+      },
+      "if": { "properties": { "path": { "pattern": "\\.glb$" } }, "required": ["path"] },
+      "then": { "required": ["sha256", "bytes"] }
+    },
+    "license": {
+      "description": "License of the package resources. Only licenses accepted by the project policy are allowed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "spdx", "holder"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "spdx": { "type": "string", "enum": ["MIT", "CC0-1.0", "CC-BY-4.0"] },
+        "holder": { "$ref": "#/$defs/shortText" },
+        "attribution": { "$ref": "#/$defs/longText" },
+        "url": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "kind": { "type": "string", "enum": ["book", "manual", "article", "website", "other"] },
+        "title": { "$ref": "#/$defs/shortText" },
+        "author": { "$ref": "#/$defs/shortText" },
+        "publisher": { "$ref": "#/$defs/shortText" },
+        "year": { "$ref": "#/$defs/year" },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "accessed": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+        },
+        "locator": {
+          "description": "Page, section or chapter inside the reference.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+        }
+      }
+    }
+  }
+}

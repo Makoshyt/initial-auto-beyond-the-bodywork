@@ -20,6 +20,14 @@ Single `package.json` at the root (no npm workspaces); TypeScript project refere
 | `docs` | Documentation (pt-BR, e.g. `docs/pt-BR/01-discovery.md`), decisions (`docs/DECISOES.md`) |
 | `tests` | Cross-cutting tests (repository structure, integration) |
 
+## IVF schema
+
+The IVF 0.1 manifest contract is the JSON Schema (draft 2020-12) at
+[`packages/ivf/schema/ivf-0.1.schema.json`](packages/ivf/schema/ivf-0.1.schema.json). It is
+strictly declarative: no unknown properties, only relative `.glb` paths (with SHA-256) or
+`procedural:<id>` assets, `https://` reference URLs, an allow-list of animation types and
+licenses, and `verified` values must cite a source. Size limits live in `packages/ivf/src/limits.ts`.
+
 ## Scripts
 
 ```bash
