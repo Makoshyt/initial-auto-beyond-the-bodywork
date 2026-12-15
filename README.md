@@ -184,6 +184,15 @@ animate only `transform` and are all behind Tailwind's `motion-safe:` variant, s
 walks the landing's import graph and fails if it reaches `three`, `@react-three/*`, the viewer or
 any dynamic import.
 
+### Explorer state
+
+`apps/web/src/features/explorer/store.ts` is a zustand store with no Three.js dependency: current
+mode, selected component, isolated components, body visibility, opening factor (0..1) per
+component (hood, doors), explode factor (0..1), current camera preset and `reset()`, which
+restores the whole initial state. Inputs are sanitized (unknown modes ignored, factors clamped to
+0..1). `createExplorerStore()` creates independent stores for tests; `useExplorerStore` is the
+app-wide hook. Tests: `apps/web/src/features/explorer/store.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
