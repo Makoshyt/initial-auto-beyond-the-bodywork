@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { buttonClasses } from "../components/ui/Button.js";
 
 /**
  * Landing page. Static HTML/CSS only: no WebGL and no three.js import, so the
@@ -16,10 +17,7 @@ export default function LandingPage() {
         Explore vehicles in 3D, open their components, take engines apart in an exploded view and
         understand how they work.
       </p>
-      <Link
-        to="/garage"
-        className="mt-10 inline-block rounded bg-accent px-6 py-3 font-bold uppercase tracking-widest text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-      >
+      <Link to="/garage" className={buttonClasses("primary", "mt-10")}>
         Enter the garage
       </Link>
     </section>

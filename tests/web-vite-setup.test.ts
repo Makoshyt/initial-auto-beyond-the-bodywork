@@ -80,6 +80,10 @@ describe("route table code splitting", () => {
     "apps/web/src/main.tsx",
     "apps/web/src/routes.tsx",
     "apps/web/src/components/AppLayout.tsx",
+    "apps/web/src/components/ui/Header.tsx",
+    "apps/web/src/components/ui/NavigationLink.tsx",
+    "apps/web/src/components/ui/Footer.tsx",
+    "apps/web/src/components/ui/Button.tsx",
     "apps/web/src/pages/LandingPage.tsx",
     "apps/web/src/pages/NotFoundPage.tsx",
   ])("%s (landing chunk) does not import three.js", (file) => {

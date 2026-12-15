@@ -154,7 +154,26 @@ focável recebe, em `:focus-visible`, contorno de `2px` (`--focus-ring-width`) n
 com afastamento de `3px` (`--focus-ring-offset`). Em `forced-colors: active` o contorno usa
 `Highlight`. Componentes não devem remover o contorno sem oferecer substituto equivalente.
 
-## 8. Limitações
+## 8. Componentes base
+
+Em `apps/web/src/components/ui` (exportados por `index.ts`). Estilo plano: **sem sombras,
+gradientes, desfoque ou glassmorphism** — o teste `ui.test.tsx` procura esses utilitários no
+código-fonte dos componentes.
+
+| Componente | Regras de acessibilidade |
+|---|---|
+| `Button` (`primary`, `outline`, `icon`) | `type="button"` por padrão; alvo mínimo 44 × 44 px; `icon` exige `label` (vira `aria-label` e `title`) e esconde o ícone com `aria-hidden`. `buttonClasses()` aplica o mesmo visual a links. |
+| `NavigationLink` | Página ativa com `aria-current="page"` e sublinhado (não só cor). |
+| `Header` | Skip link como primeiro elemento focável, logotipo com `alt`, `<nav>` rotulada. Textos por props (i18n). |
+| `Footer` | Landmark `contentinfo`, resumo de créditos/licenças espelhando `CREDITS.md` e aviso de geometria demonstrativa. |
+| `SpecList` + `SpecRow` | Pares `dt`/`dd`; valor com unidade, `StatusBadge` e fonte. `verified` sem fonte é exibido como "Not verified"; valor desconhecido vira "—" com texto "Not available" para leitores de tela; links de fonte só `http(s)` absolutos, sem credenciais. Números formatados por `Intl.NumberFormat` do idioma. |
+| `StatusBadge` | Texto escrito ("Not verified"/"Verified") + glifo diferente; nunca só cor. |
+| `SectionHeading` | `h2`–`h4` (o `h1` é do título da página), eyebrow e linha fina opcionais. |
+
+Cores usadas seguem os pares aprovados da seção 2 (`carbon` sobre `signal-bright` no botão
+primário; bordas `metal`/`paper` ≥ 3:1).
+
+## 9. Limitações
 
 - As razões de contraste valem para cores sólidas. Texto sobre imagens ou gradientes precisa de
   verificação própria.

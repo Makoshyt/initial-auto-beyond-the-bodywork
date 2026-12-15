@@ -111,6 +111,24 @@ live in `apps/web/src/styles.css` (Tailwind CSS v4 `@theme`) and are mirrored in
 JetBrains Mono) with `font-display: swap`. Contrast pairs are computed with the WCAG formula and
 documented in [`docs/pt-BR/03-design-system.md`](docs/pt-BR/03-design-system.md).
 
+### Base components
+
+Accessible, flat components (no shadows, gradients or glassmorphism) in
+`apps/web/src/components/ui` (exported from `index.ts`):
+
+| Component | Purpose |
+| --- | --- |
+| `Button` / `buttonClasses` | Primary (filled), outline (line) and icon buttons; icon buttons require a `label` |
+| `NavigationLink` | Router link with `aria-current="page"` plus underline for the active page |
+| `Header` | Skip link (first focusable element), logotype home link, main navigation |
+| `Footer` | Credits and licenses summary (mirrors `CREDITS.md`) and the demonstration-geometry notice |
+| `SpecList` / `SpecRow` | Specification row: label, value, unit, status and source; never "verified" without a source |
+| `StatusBadge` | Text badge "Not verified" / "Verified" (not color-only) |
+| `SectionHeading` | Editorial heading (h2–h4) with optional eyebrow and description |
+
+Tests (`ui.test.tsx`) cover behavior, axe-core (no serious/critical violations) and the
+no-shadow/no-gradient rule.
+
 ### Brand assets
 
 Original logotype and icons (MIT, registered in [`CREDITS.md`](CREDITS.md)), in `apps/web/public`:
