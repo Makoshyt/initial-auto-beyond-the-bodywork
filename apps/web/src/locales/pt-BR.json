@@ -33,10 +33,56 @@
     "title": "Além da carroceria",
     "lead": "Explore veículos em 3D, abra seus componentes, desmonte motores em vista explodida e entenda como eles funcionam.",
     "cta": "Entrar na garagem",
+    "secondaryCta": "Como o formato funciona",
     "hero": {
       "title": "Silhueta lateral do veículo demonstrativo",
       "description": "Desenho vetorial original da geometria demonstrativa do AE86, com eixos das rodas, linha do solo e o compartimento do motor dianteiro destacado. As proporções são ilustrativas, não uma réplica exata.",
       "caption": "Ilustração demonstrativa — desenho original, não é fotografia nem réplica exata."
+    },
+    "machine": {
+      "eyebrow": "01 · Explorar",
+      "title": "Por dentro da máquina",
+      "lead": "O primeiro veículo é um AE86 com o motor de duplo comando 4A-GE, feito com geometria demonstrativa original. Abra-o camada por camada.",
+      "notice": "O explorador 3D só é carregado quando você o abre. Geometria demonstrativa, não uma réplica exata.",
+      "items": {
+        "exploded": {
+          "title": "Vista explodida",
+          "body": "Desmonte o motor progressivamente com um controle deslizante e monte-o de novo, um componente declarado por vez."
+        },
+        "cycle": {
+          "title": "Ciclo de quatro tempos",
+          "body": "Pistões, bielas, virabrequim e válvulas se movem por cinemática biela-manivela. Uma animação educacional, não uma simulação física."
+        },
+        "parts": {
+          "title": "Peça por peça",
+          "body": "Selecione um componente para ler sua função, relações mecânicas e possíveis sintomas de falha, cada um com referências citadas."
+        },
+        "sources": {
+          "title": "Dados com fonte",
+          "body": "Cada especificação traz unidade, fonte e status. Os valores permanecem não verificados até que uma revisão humana cite uma fonte."
+        }
+      }
+    },
+    "ivf": {
+      "eyebrow": "02 · Código aberto",
+      "title": "Formato aberto, código aberto",
+      "lead": "Os veículos são descritos pelo INITIAL Vehicle Format (IVF): um manifest JSON versionado que aponta para um modelo glTF e documenta componentes, sistemas e fontes.",
+      "snippetCaption": "Trecho do manifest de exemplo ae86-demo.",
+      "cta": "Leia sobre o projeto",
+      "points": {
+        "declarative": {
+          "title": "Declarativo e validado",
+          "body": "Cada pacote é conferido por um JSON Schema e por regras semânticas antes de chegar à garagem."
+        },
+        "safe": {
+          "title": "Seguro por concepção",
+          "body": "Sem scripts, shaders ou URLs externas: as animações vêm de uma lista permitida, com hashes e limites de tamanho."
+        },
+        "open": {
+          "title": "Aberto a contribuições",
+          "body": "Código sob a licença MIT. Novos veículos chegam por pull requests, com as licenças dos recursos registradas nos créditos."
+        }
+      }
     }
   },
   "garage": {

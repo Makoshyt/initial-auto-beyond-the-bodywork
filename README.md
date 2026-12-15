@@ -167,6 +167,17 @@ technical lines, no numeric dimensions), drawn as an inline SVG in
 "demonstration illustration" caption. Registered in [`CREDITS.md`](CREDITS.md); photographs are
 only added once their license is verified.
 
+### Landing page
+
+`apps/web/src/pages/LandingPage.tsx` (route `/`) has an editorial hero ("Beyond the Bodywork",
+"Enter the garage" CTA and the hero illustration), an "Inside the machine" section with
+qualitative highlights (no numbers or metrics), an open format / open source section with an
+excerpt of the `ae86-demo` manifest, and the shared footer with credits. Micro-interactions
+animate only `transform` and are all behind Tailwind's `motion-safe:` variant, so
+`prefers-reduced-motion` disables them; the hero text is never animated. `tests/landing-page.test.ts`
+walks the landing's import graph and fails if it reaches `three`, `@react-three/*`, the viewer or
+any dynamic import.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

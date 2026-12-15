@@ -33,10 +33,56 @@
     "title": "Beyond the Bodywork",
     "lead": "Explore vehicles in 3D, open their components, take engines apart in an exploded view and understand how they work.",
     "cta": "Enter the garage",
+    "secondaryCta": "How the format works",
     "hero": {
       "title": "Side silhouette of the demonstration vehicle",
       "description": "Original vector line drawing of the AE86 demonstration geometry with wheel centerlines, ground line and the front engine bay outlined. Proportions are illustrative, not an exact replica.",
       "caption": "Demonstration illustration — original line art, not a photograph or an exact replica."
+    },
+    "machine": {
+      "eyebrow": "01 · Explore",
+      "title": "Inside the machine",
+      "lead": "The first vehicle is an AE86 with a twin-cam 4A-GE engine, built from original demonstration geometry. Open it up layer by layer.",
+      "notice": "The 3D explorer loads only when you open it. Demonstration geometry, not an exact replica.",
+      "items": {
+        "exploded": {
+          "title": "Exploded view",
+          "body": "Pull the engine apart progressively with a slider and put it back together, one declared component at a time."
+        },
+        "cycle": {
+          "title": "Four-stroke cycle",
+          "body": "Pistons, connecting rods, crankshaft and valves move by crank-slider kinematics. An educational animation, not a physics simulation."
+        },
+        "parts": {
+          "title": "Part by part",
+          "body": "Select a component to read its function, mechanical relations and possible failure symptoms, each with cited references."
+        },
+        "sources": {
+          "title": "Sourced data",
+          "body": "Every specification carries a unit, a source and a status. Values stay unverified until a human review cites a source."
+        }
+      }
+    },
+    "ivf": {
+      "eyebrow": "02 · Open source",
+      "title": "Open format, open source",
+      "lead": "Vehicles are described by the INITIAL Vehicle Format (IVF): a versioned JSON manifest that points to a glTF model and documents its components, systems and sources.",
+      "snippetCaption": "Excerpt of the ae86-demo example manifest.",
+      "cta": "Read about the project",
+      "points": {
+        "declarative": {
+          "title": "Declarative and validated",
+          "body": "Every package is checked against a JSON Schema and semantic rules before it reaches the garage."
+        },
+        "safe": {
+          "title": "Safe by design",
+          "body": "No scripts, shaders or external URLs: animations come from an allowed list, with hashes and size limits."
+        },
+        "open": {
+          "title": "Open to contributions",
+          "body": "Code under the MIT license. New vehicles arrive through pull requests, with asset licenses recorded in the credits."
+        }
+      }
     }
   },
   "garage": {
