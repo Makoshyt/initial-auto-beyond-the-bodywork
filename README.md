@@ -193,6 +193,17 @@ restores the whole initial state. Inputs are sanitized (unknown modes ignored, f
 0..1). `createExplorerStore()` creates independent stores for tests; `useExplorerStore` is the
 app-wide hook. Tests: `apps/web/src/features/explorer/store.test.ts`.
 
+### Package capabilities
+
+`apps/web/src/features/explorer/capabilities.ts` exports the pure function
+`getCapabilities(manifest)`, which derives what an IVF package supports so the UI shows only that:
+modes `exterior`/`engine`/`transmission`/`suspension`/`brakes` (a component exists in a system of
+that kind), `exploded` (a non-zero explode offset), `openHood`/`openDoors` (an `open` interaction
+with a valid hinge on a `hood`/`bonnet` or `door` component id), `hideBody` (a body-system
+component with a `hide` interaction) and `animations` (known type, all targets declared). The
+`ae86-demo` package yields the modes Exterior, Engine and Exploded View.
+Tests: `apps/web/src/features/explorer/capabilities.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
