@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="favicon-title">
+  <title id="favicon-title">INITIAL AUTO</title>
+  <rect width="64" height="64" rx="12" fill="#0a0a0a"/>
+  <path fill="#f4f4f0" d="M9 14L16 14L16 50L9 50Z"/>
+  <path fill="#f4f4f0" fill-rule="evenodd" d="M19 50L28 14L35 14L44 50L37 50L35 42L28 42L26 50ZM29.5 36L33.5 36L31.5 28Z"/>
+  <path fill="#e32636" d="M38 14L41 14L50 50L47 50Z"/>
+  <path fill="#e32636" d="M43 14L46 14L55 50L52 50Z"/>
+</svg>

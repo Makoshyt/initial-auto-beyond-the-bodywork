@@ -19,8 +19,9 @@ export function AppLayout() {
         Skip to content
       </a>
       <header className="flex items-center justify-between px-6 py-4">
-        <Link to="/" className="font-mono text-sm font-bold tracking-[0.3em] text-paper">
-          INITIAL AUTO
+        <Link to="/" className="inline-flex rounded p-1">
+          {/* Wordmark from public/logo.svg (original, see CREDITS.md); alt gives the link its name. */}
+          <img src="/logo.svg" alt="INITIAL AUTO" width={157} height={18} className="block h-[18px] w-auto" />
         </Link>
         <nav aria-label="Main">
           <ul className="flex gap-4">

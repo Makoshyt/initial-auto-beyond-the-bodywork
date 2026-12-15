@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 36" width="314" height="36" role="img" aria-labelledby="logo-mono-title">
+  <title id="logo-mono-title">INITIAL AUTO</title>
+  <g fill="currentColor" fill-rule="evenodd">
+    <path transform="translate(0 0)" d="M0 0L7 0L7 36L0 36Z"/>
+    <path transform="translate(12 0)" d="M0 36L0 0L9 0L21 22L21 0L28 0L28 36L19 36L7 14L7 36Z"/>
+    <path transform="translate(45 0)" d="M0 0L7 0L7 36L0 36Z"/>
+    <path transform="translate(57 0)" d="M0 0L26 0L26 7L16.5 7L16.5 36L9.5 36L9.5 7L0 7Z"/>
+    <path transform="translate(88 0)" d="M0 0L7 0L7 36L0 36Z"/>
+    <path transform="translate(100 0)" d="M0 36L9 0L16 0L25 36L18 36L16 28L9 28L7 36ZM10.25 23L14.75 23L12.5 14Z"/>
+    <path transform="translate(130 0)" d="M0 0L7 0L7 29L22 29L22 36L0 36Z"/>
+    <path transform="translate(168 0)" d="M0 36L9 0L16 0L25 36L18 36L16 28L9 28L7 36ZM10.25 23L14.75 23L12.5 14Z"/>
+    <path transform="translate(198 0)" d="M0 0L7 0L7 29L19 29L19 0L26 0L26 30L20 36L6 36L0 30Z"/>
+    <path transform="translate(229 0)" d="M0 0L26 0L26 7L16.5 7L16.5 36L9.5 36L9.5 7L0 7Z"/>
+    <path transform="translate(260 0)" d="M6 0L22 0L28 6L28 30L22 36L6 36L0 30L0 6ZM7 7L21 7L21 29L7 29Z"/>
+    <path transform="translate(294 0)" d="M0 0L4 0L13 36L9 36Z"/>
+    <path transform="translate(301 0)" d="M0 0L4 0L13 36L9 36Z"/>
+  </g>
+</svg>

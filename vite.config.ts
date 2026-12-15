@@ -2,6 +2,8 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+// Explicit .ts extension: this module is loaded directly by the config loader.
+import { brandIconsPlugin } from "./tools/brand/icons.ts";
 
 /**
  * Vite configuration for the web app (apps/web).
@@ -16,7 +18,9 @@ export default defineConfig({
   // node_modules is read-only: keep the dependency pre-bundle cache in /tmp.
   cacheDir: "/tmp/vite-initial-auto",
   publicDir: "public",
-  plugins: [react(), tailwindcss()],
+  // brandIconsPlugin: PNG icons (apple-touch-icon, manifest icons) rendered
+  // from the same geometry as public/favicon.svg (served in dev, emitted in build).
+  plugins: [react(), tailwindcss(), brandIconsPlugin()],
   build: {
     outDir,
     emptyOutDir: true,

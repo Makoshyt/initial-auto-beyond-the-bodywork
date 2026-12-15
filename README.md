@@ -19,6 +19,7 @@ Single `package.json` at the root (no npm workspaces); TypeScript project refere
 | `packages/ivf-examples` | Example IVF packages (e.g. `ae86-demo`) |
 | `docs` | Documentation (pt-BR, e.g. `docs/pt-BR/01-discovery.md`), IVF spec in English (`docs/ivf/SPEC.md`), decisions (`docs/DECISOES.md`) |
 | `tests` | Cross-cutting tests (repository structure, integration) |
+| `tools` | Build tooling (e.g. `tools/brand/icons.ts`: brand mark geometry and PNG icon generator) |
 
 ## IVF schema
 
@@ -109,6 +110,22 @@ live in `apps/web/src/styles.css` (Tailwind CSS v4 `@theme`) and are mirrored in
 `apps/web/src/design/tokens.ts`. Fonts are self-hosted (Archivo Variable with width axis,
 JetBrains Mono) with `font-display: swap`. Contrast pairs are computed with the WCAG formula and
 documented in [`docs/pt-BR/03-design-system.md`](docs/pt-BR/03-design-system.md).
+
+### Brand assets
+
+Original logotype and icons (MIT, registered in [`CREDITS.md`](CREDITS.md)), in `apps/web/public`:
+
+| File | Use |
+| --- | --- |
+| `logo.svg` | Wordmark "INITIAL AUTO" + red track lines, for dark backgrounds |
+| `logo-mono.svg` | Same wordmark in one color (`currentColor`; black as `<img>`) |
+| `favicon.svg` | "IA" monogram + track lines on a carbon tile |
+| `manifest.webmanifest` | Web app manifest (name, colors, icons) |
+
+The PNG icons (`apple-touch-icon.png` 180 px, `icon-192.png`, `icon-512.png`) are not stored in
+the repository: the Vite plugin in `tools/brand/icons.ts` rasterizes them from the same geometry as
+`favicon.svg` (pure Node.js, no dependencies), serves them in `npm run dev:web` and writes them to
+`dist/web` in `npm run build`.
 
 ## License
 
