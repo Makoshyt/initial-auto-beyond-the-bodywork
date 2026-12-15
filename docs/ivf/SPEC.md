@@ -67,6 +67,9 @@ Every object has a closed shape (`additionalProperties: false`): unknown propert
   after human review.
 - **vec3** — `[x, y, z]` numbers in scene units, each in `[-1000, 1000]`. Scene units are
   presentation data, not technical measurements.
+- **Axes** — same as glTF: right-handed, +Y up, +Z towards the vehicle front, +X towards the
+  vehicle's left side; 1 scene unit ≈ 1 metre. Hinge angles follow the right-hand rule about
+  the declared axis (e.g. in the example, the left door opens with a negative angle about Y).
 
 ### Systems
 

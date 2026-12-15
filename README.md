@@ -204,6 +204,17 @@ component with a `hide` interaction) and `animations` (known type, all targets d
 `ae86-demo` package yields the modes Exterior, Engine and Exploded View.
 Tests: `apps/web/src/features/explorer/capabilities.test.ts`.
 
+### Procedural demonstration geometry
+
+`apps/web/src/features/explorer/procedural/ae86Demo.ts` builds the `procedural:ae86-demo` asset
+in Three.js: a stylised low-poly body (chamfered blocks), a hood and doors hinged on the pivots
+declared in the manifest, four wheels and an inline-4 twin-cam engine (block, head, valve cover,
+pistons, rods, crankshaft, camshafts, intake and exhaust manifolds). It is **demonstration
+geometry, not an exact replica**. Each node is named after the component `nodeName`. Identical
+parts share geometry, static body pieces are merged per material, and `dispose()` releases
+everything. Axes follow glTF (+Y up, +Z front, +X left), as stated in the IVF spec.
+Tests: `apps/web/src/features/explorer/procedural/ae86Demo.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

@@ -194,7 +194,7 @@
       "interactions": [
         { "type": "select" },
         { "type": "hide" },
-        { "type": "open", "hinge": { "pivot": [0.82, 0.6, 0.55], "axis": "y", "angleDeg": 60 } }
+        { "type": "open", "hinge": { "pivot": [0.82, 0.6, 0.55], "axis": "y", "angleDeg": -60 } }
       ]
     },
     {
@@ -219,7 +219,7 @@
       "interactions": [
         { "type": "select" },
         { "type": "hide" },
-        { "type": "open", "hinge": { "pivot": [-0.82, 0.6, 0.55], "axis": "y", "angleDeg": -60 } }
+        { "type": "open", "hinge": { "pivot": [-0.82, 0.6, 0.55], "axis": "y", "angleDeg": 60 } }
       ]
     },
     {
