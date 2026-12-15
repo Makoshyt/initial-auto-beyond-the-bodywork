@@ -85,6 +85,7 @@ describe("route table code splitting", () => {
     "apps/web/src/components/ui/Footer.tsx",
     "apps/web/src/components/ui/Button.tsx",
     "apps/web/src/pages/LandingPage.tsx",
+    "apps/web/src/components/hero/HeroIllustration.tsx",
     "apps/web/src/pages/NotFoundPage.tsx",
   ])("%s (landing chunk) does not import three.js", (file) => {
     const text = read(file);

@@ -32,7 +32,12 @@
     "eyebrow": "INITIAL AUTO",
     "title": "Além da carroceria",
     "lead": "Explore veículos em 3D, abra seus componentes, desmonte motores em vista explodida e entenda como eles funcionam.",
-    "cta": "Entrar na garagem"
+    "cta": "Entrar na garagem",
+    "hero": {
+      "title": "Silhueta lateral do veículo demonstrativo",
+      "description": "Desenho vetorial original da geometria demonstrativa do AE86, com eixos das rodas, linha do solo e o compartimento do motor dianteiro destacado. As proporções são ilustrativas, não uma réplica exata.",
+      "caption": "Ilustração demonstrativa — desenho original, não é fotografia nem réplica exata."
+    }
   },
   "garage": {
     "title": "Garagem",

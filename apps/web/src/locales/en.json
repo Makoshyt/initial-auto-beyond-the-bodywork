@@ -32,7 +32,12 @@
     "eyebrow": "INITIAL AUTO",
     "title": "Beyond the Bodywork",
     "lead": "Explore vehicles in 3D, open their components, take engines apart in an exploded view and understand how they work.",
-    "cta": "Enter the garage"
+    "cta": "Enter the garage",
+    "hero": {
+      "title": "Side silhouette of the demonstration vehicle",
+      "description": "Original vector line drawing of the AE86 demonstration geometry with wheel centerlines, ground line and the front engine bay outlined. Proportions are illustrative, not an exact replica.",
+      "caption": "Demonstration illustration — original line art, not a photograph or an exact replica."
+    }
   },
   "garage": {
     "title": "Garage",

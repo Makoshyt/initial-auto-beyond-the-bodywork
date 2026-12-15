@@ -158,6 +158,15 @@ the repository: the Vite plugin in `tools/brand/icons.ts` rasterizes them from t
 `favicon.svg` (pure Node.js, no dependencies), serves them in `npm run dev:web` and writes them to
 `dist/web` in `npm run build`.
 
+### Hero illustration
+
+The landing hero is original vector line art of the demonstration vehicle (side silhouette with
+technical lines, no numeric dimensions), drawn as an inline SVG in
+`apps/web/src/components/hero/HeroIllustration.tsx`: no image request, no WebGL, fixed
+1200 × 480 intrinsic size (zero layout shift), localized accessible name and a visible
+"demonstration illustration" caption. Registered in [`CREDITS.md`](CREDITS.md); photographs are
+only added once their license is verified.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

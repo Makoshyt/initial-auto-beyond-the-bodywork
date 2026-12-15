@@ -21,6 +21,20 @@ is used or imitated. The red "track lines" detail is an abstract pair of lane ma
 | Web app icons (192 × 192, 512 × 512) | `icon-192.png`, `icon-512.png` (generated) | INITIAL AUTO contributors | MIT | Same source as the apple touch icon |
 | Web app manifest | `apps/web/public/manifest.webmanifest` | INITIAL AUTO contributors | MIT | |
 
+## Illustrations (original work)
+
+Original vector line art drawn for this project by the INITIAL AUTO contributors on 2026-12-15
+and released under the **MIT** license. It is not traced from, or derived from, any photograph,
+blueprint, manufacturer drawing or third-party artwork, and carries no logo, badge or trademark.
+Proportions are illustrative: it depicts the **demonstration geometry**, not an exact replica,
+and the technical lines intentionally carry no numeric dimensions.
+
+| Asset | Path | Author | License | Notes |
+| --- | --- | --- | --- | --- |
+| Hero illustration (AE86 demo, side silhouette with technical lines) | `apps/web/src/components/hero/HeroIllustration.tsx` | INITIAL AUTO contributors | MIT | Inline SVG on the landing page; colors from the design tokens; labelled "demonstration illustration" in en and pt-BR |
+
+Real photographs will only replace or complement this art after their license is verified.
+
 ## Fonts (third party, self-hosted)
 
 | Font | Package | License |
