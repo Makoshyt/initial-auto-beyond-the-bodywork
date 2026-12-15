@@ -164,7 +164,7 @@ código-fonte dos componentes.
 |---|---|
 | `Button` (`primary`, `outline`, `icon`) | `type="button"` por padrão; alvo mínimo 44 × 44 px; `icon` exige `label` (vira `aria-label` e `title`) e esconde o ícone com `aria-hidden`. `buttonClasses()` aplica o mesmo visual a links. |
 | `NavigationLink` | Página ativa com `aria-current="page"` e sublinhado (não só cor). |
-| `Header` | Skip link como primeiro elemento focável, logotipo com `alt`, `<nav>` rotulada. Textos por props (i18n). |
+| `Header` | Skip link como primeiro elemento focável, logotipo com `alt`, `<nav>` rotulada. Textos por props (i18n); prop `actions` recebe o seletor de idioma. |
 | `Footer` | Landmark `contentinfo`, resumo de créditos/licenças espelhando `CREDITS.md` e aviso de geometria demonstrativa. |
 | `SpecList` + `SpecRow` | Pares `dt`/`dd`; valor com unidade, `StatusBadge` e fonte. `verified` sem fonte é exibido como "Not verified"; valor desconhecido vira "—" com texto "Not available" para leitores de tela; links de fonte só `http(s)` absolutos, sem credenciais. Números formatados por `Intl.NumberFormat` do idioma. |
 | `StatusBadge` | Texto escrito ("Not verified"/"Verified") + glifo diferente; nunca só cor. |

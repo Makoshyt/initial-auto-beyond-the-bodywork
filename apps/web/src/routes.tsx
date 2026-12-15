@@ -1,5 +1,7 @@
 import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
+// Initializes i18next before any route (including the error element) renders.
+import "./i18n/index.js";
 import { AppLayout } from "./components/AppLayout.js";
 import { RouteError } from "./components/RouteError.js";
 import { NotFoundPage } from "./pages/NotFoundPage.js";

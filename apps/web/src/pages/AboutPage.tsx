@@ -1,16 +1,15 @@
+import { useTranslation } from "react-i18next";
+
 /** About the project. */
 export default function AboutPage() {
+  const { t } = useTranslation();
   return (
     <section aria-labelledby="about-title" className="mx-auto max-w-3xl">
-      <title>About · INITIAL AUTO</title>
+      <title>{`${t("about.title")} · ${t("app.titleSuffix")}`}</title>
       <h1 id="about-title" className="text-4xl font-black uppercase">
-        About
+        {t("about.title")}
       </h1>
-      <p className="mt-4 text-muted">
-        INITIAL AUTO is an open source (MIT) educational platform. Vehicles are described by the
-        open INITIAL Vehicle Format (IVF). Technical data stays unverified until a human review
-        cites a source, and 3D geometry is demonstrative, not an exact replica.
-      </p>
+      <p className="mt-4 text-muted">{t("about.body")}</p>
     </section>
   );
 }

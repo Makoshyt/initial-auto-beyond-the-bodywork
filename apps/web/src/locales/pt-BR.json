@@ -1,0 +1,65 @@
+{
+  "app": {
+    "name": "INITIAL AUTO",
+    "titleSuffix": "INITIAL AUTO",
+    "loading": "Carregando…"
+  },
+  "header": {
+    "skipLink": "Pular para o conteúdo",
+    "navLabel": "Principal",
+    "home": "INITIAL AUTO",
+    "nav": {
+      "garage": "Garagem",
+      "about": "Sobre"
+    }
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "footer": {
+    "creditsHeading": "Créditos e licenças",
+    "demoNotice": "A geometria do veículo é demonstrativa, não uma réplica exata.",
+    "about": "Sobre o projeto",
+    "credits": {
+      "code": { "asset": "Código", "detail": "Contribuidores do INITIAL AUTO, licença MIT" },
+      "logo": { "asset": "Logotipo e favicon", "detail": "Obra original, licença MIT" },
+      "fonts": { "asset": "Tipografias", "detail": "Archivo e JetBrains Mono, SIL Open Font License 1.1" },
+      "geometry": { "asset": "Geometria do AE86", "detail": "Geometria demonstrativa original, licença MIT" }
+    }
+  },
+  "landing": {
+    "documentTitle": "INITIAL AUTO — Além da carroceria",
+    "eyebrow": "INITIAL AUTO",
+    "title": "Além da carroceria",
+    "lead": "Explore veículos em 3D, abra seus componentes, desmonte motores em vista explodida e entenda como eles funcionam.",
+    "cta": "Entrar na garagem"
+  },
+  "garage": {
+    "title": "Garagem",
+    "description": "A coleção lista apenas veículos com pacote IVF validado."
+  },
+  "vehicle": {
+    "eyebrow": "Veículo",
+    "explore": "Explorar em 3D"
+  },
+  "explore": {
+    "eyebrow": "Explorador",
+    "title": "Explorar {{vehicleId}}",
+    "demoNotice": "Geometria demonstrativa — não é uma réplica exata.",
+    "back": "Voltar para a ficha técnica"
+  },
+  "about": {
+    "title": "Sobre",
+    "body": "O INITIAL AUTO é uma plataforma educacional de código aberto (MIT). Os veículos são descritos pelo formato aberto INITIAL Vehicle Format (IVF). Os dados técnicos permanecem não verificados até que uma revisão humana cite uma fonte, e a geometria 3D é demonstrativa, não uma réplica exata."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "A página que você procura não existe.",
+    "back": "Voltar para o início"
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "description": "Não foi possível carregar a página. Tente novamente.",
+    "back": "Voltar para o início"
+  }
+}

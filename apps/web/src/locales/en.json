@@ -1,0 +1,65 @@
+{
+  "app": {
+    "name": "INITIAL AUTO",
+    "titleSuffix": "INITIAL AUTO",
+    "loading": "Loading…"
+  },
+  "header": {
+    "skipLink": "Skip to content",
+    "navLabel": "Main",
+    "home": "INITIAL AUTO",
+    "nav": {
+      "garage": "Garage",
+      "about": "About"
+    }
+  },
+  "language": {
+    "label": "Language"
+  },
+  "footer": {
+    "creditsHeading": "Credits and licenses",
+    "demoNotice": "Vehicle geometry is demonstrative, not an exact replica.",
+    "about": "About the project",
+    "credits": {
+      "code": { "asset": "Code", "detail": "INITIAL AUTO contributors, MIT license" },
+      "logo": { "asset": "Logotype and favicon", "detail": "Original work, MIT license" },
+      "fonts": { "asset": "Typefaces", "detail": "Archivo and JetBrains Mono, SIL Open Font License 1.1" },
+      "geometry": { "asset": "AE86 geometry", "detail": "Original demonstration geometry, MIT license" }
+    }
+  },
+  "landing": {
+    "documentTitle": "INITIAL AUTO — Beyond the Bodywork",
+    "eyebrow": "INITIAL AUTO",
+    "title": "Beyond the Bodywork",
+    "lead": "Explore vehicles in 3D, open their components, take engines apart in an exploded view and understand how they work.",
+    "cta": "Enter the garage"
+  },
+  "garage": {
+    "title": "Garage",
+    "description": "The collection lists only vehicles with a validated IVF package."
+  },
+  "vehicle": {
+    "eyebrow": "Vehicle",
+    "explore": "Explore in 3D"
+  },
+  "explore": {
+    "eyebrow": "Explorer",
+    "title": "Explore {{vehicleId}}",
+    "demoNotice": "Demonstration geometry — not an exact replica.",
+    "back": "Back to the technical sheet"
+  },
+  "about": {
+    "title": "About",
+    "body": "INITIAL AUTO is an open source (MIT) educational platform. Vehicles are described by the open INITIAL Vehicle Format (IVF). Technical data stays unverified until a human review cites a source, and 3D geometry is demonstrative, not an exact replica."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist.",
+    "back": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "The page could not be loaded. Please try again.",
+    "back": "Back to home"
+  }
+}

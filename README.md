@@ -79,6 +79,19 @@ npm run build          # outputs dist/web
 npm run preview:web    # http://127.0.0.1:4173
 ```
 
+### Languages (i18n)
+
+The UI is available in English (default and fallback) and Brazilian Portuguese, using
+i18next + react-i18next (`apps/web/src/i18n/index.ts`). UI strings live in
+`apps/web/src/locales/en.json` and `apps/web/src/locales/pt-BR.json`; both files must keep the
+same keys and placeholders (checked by `apps/web/src/i18n/i18n.test.tsx`).
+
+- Detection: saved choice (`localStorage`, key `initial-auto.language`) → browser languages
+  (`navigator.languages`) → English.
+- The language selector in the header saves the choice locally (no cookies, no tracking) and
+  updates the `<html lang>` attribute.
+- To add a string, add the key to both locale files and use `t("your.key")` via `useTranslation()`.
+
 ## Scripts
 
 ```bash

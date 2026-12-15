@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { NavigationLink } from "./NavigationLink.js";
 
@@ -18,6 +19,8 @@ export interface HeaderProps {
   skipLinkLabel?: string;
   navLabel?: string;
   homeLabel?: string;
+  /** Extra controls after the navigation (e.g. the language selector). */
+  actions?: ReactNode;
 }
 
 /**
@@ -30,6 +33,7 @@ export function Header({
   skipLinkLabel = "Skip to content",
   navLabel = "Main",
   homeLabel = "INITIAL AUTO",
+  actions,
 }: HeaderProps) {
   return (
     <header className="flex items-center justify-between gap-4 border-b border-hairline px-margin py-3">
@@ -43,15 +47,18 @@ export function Header({
         {/* Original wordmark (public/logo.svg, see CREDITS.md); alt gives the link its name. */}
         <img src="/logo.svg" alt={homeLabel} width={157} height={18} className="block h-[18px] w-auto" />
       </Link>
-      <nav aria-label={navLabel}>
-        <ul className="flex gap-2 sm:gap-4">
-          {navItems.map((item) => (
-            <li key={item.to}>
-              <NavigationLink to={item.to}>{item.label}</NavigationLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="flex items-center gap-2 sm:gap-4">
+        <nav aria-label={navLabel}>
+          <ul className="flex gap-2 sm:gap-4">
+            {navItems.map((item) => (
+              <li key={item.to}>
+                <NavigationLink to={item.to}>{item.label}</NavigationLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {actions}
+      </div>
     </header>
   );
 }

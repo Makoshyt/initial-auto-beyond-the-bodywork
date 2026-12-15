@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { buttonClasses } from "../components/ui/Button.js";
 
@@ -6,19 +7,17 @@ import { buttonClasses } from "../components/ui/Button.js";
  * largest contentful paint never depends on the 3D viewer.
  */
 export default function LandingPage() {
+  const { t } = useTranslation();
   return (
     <section aria-labelledby="landing-title" className="mx-auto max-w-4xl py-16">
-      <title>INITIAL AUTO — Beyond the Bodywork</title>
-      <p className="type-eyebrow text-accent">INITIAL AUTO</p>
+      <title>{t("landing.documentTitle")}</title>
+      <p className="type-eyebrow text-accent">{t("landing.eyebrow")}</p>
       <h1 id="landing-title" className="type-display mt-4">
-        Beyond the Bodywork
+        {t("landing.title")}
       </h1>
-      <p className="mt-6 max-w-(--container-measure) text-lead text-muted">
-        Explore vehicles in 3D, open their components, take engines apart in an exploded view and
-        understand how they work.
-      </p>
+      <p className="mt-6 max-w-(--container-measure) text-lead text-muted">{t("landing.lead")}</p>
       <Link to="/garage" className={buttonClasses("primary", "mt-10")}>
-        Enter the garage
+        {t("landing.cta")}
       </Link>
     </section>
   );
