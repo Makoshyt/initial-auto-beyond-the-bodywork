@@ -113,6 +113,12 @@ must be valid, and a shared catalogue of invalid manifests (extra field, unknown
 `sourceRef`, `../x.glb` asset path, `javascript:` URL, duplicate id, manifest above 256 KB) must be
 rejected with the JSON Pointer of the error, both by the validator and by the CLI (exit codes 0/1/2).
 
+Landing acceptance tests live in `apps/web/src/pages/landing.acceptance.test.tsx`: single `h1` and
+CTA to `/garage`, the language selector switching texts, `<title>` and `<html lang>`, the skip link
+as first focusable element, axe-core with no serious/critical violations (en and pt-BR), and
+token contrast (≥ 4.5:1 for normal text) computed in code. axe's `color-contrast` rule is disabled
+in jsdom (no layout), so contrast is checked on the tokens instead.
+
 Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
