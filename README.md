@@ -215,6 +215,25 @@ parts share geometry, static body pieces are merged per material, and `dispose()
 everything. Axes follow glTF (+Y up, +Z front, +X left), as stated in the IVF spec.
 Tests: `apps/web/src/features/explorer/procedural/ae86Demo.test.ts`.
 
+### 3D viewer
+
+`apps/web/src/features/explorer/viewer/` holds the React Three Fiber viewer. `LazyViewer.tsx` is
+the entry point: it has no static import of three.js, R3F or drei and loads `Viewer.tsx` with
+`React.lazy`, so the 3D code is a separate chunk fetched only when the viewer is rendered.
+`Viewer` renders a `<Canvas frameloop="demand">` (frames only when something changes) with an
+adaptive DPR in [1, 2] driven by drei's `PerformanceMonitor`. It also shows the "demonstration
+geometry" notice as a DOM overlay that is always visible. `Scene.tsx` sets up sober studio
+lighting with a **local procedural environment** (drei `Environment` + `Lightformer`s, rendered
+once, no remote HDR), a neutral floor and the package model. Only `procedural:<known id>` assets
+are built; other paths render nothing. The model is disposed on unmount. The scene also uses
+`OrbitControls` with zoom limits from the active camera preset, a polar-angle limit that keeps the
+camera above the floor, and no pan. Camera presets come from the manifest `cameras` and follow the
+store's `cameraId`/`mode`. Changing preset orbits smoothly around the target (900 ms,
+ease-in-out); the change is instant under `prefers-reduced-motion`. All rules (preset validation,
+limits, transitions, DPR) are pure functions in `camera.ts` and `quality.ts`, tested in jsdom
+without WebGL. `Viewer.test.tsx` replaces Canvas/drei with DOM stand-ins. Tests:
+`apps/web/src/features/explorer/viewer/*.test.ts(x)`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

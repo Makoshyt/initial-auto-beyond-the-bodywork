@@ -97,7 +97,12 @@
     "eyebrow": "Explorador",
     "title": "Explorar {{vehicleId}}",
     "demoNotice": "Geometria demonstrativa — não é uma réplica exata.",
-    "back": "Voltar para a ficha técnica"
+    "back": "Voltar para a ficha técnica",
+    "viewer": {
+      "label": "Visualizador 3D",
+      "canvas": "Vista 3D interativa do veículo de demonstração. Arraste para girar; use a roda do mouse ou o gesto de pinça para dar zoom.",
+      "loading": "Carregando o visualizador 3D…"
+    }
   },
   "about": {
     "title": "Sobre",

@@ -1,0 +1,186 @@
+/**
+ * R3F scene content of the explorer viewer: sober studio lighting with a local
+ * procedural environment (Lightformers rendered into a cube map once — no remote HDR),
+ * a neutral floor, the package model and the camera rig (OrbitControls with zoom and
+ * polar-angle limits + smooth preset transitions).
+ *
+ * All decisions (limits, poses, easing) live in pure modules (camera.ts, quality.ts);
+ * this file only copies them into Three.js objects. Must be rendered inside <Canvas>.
+ */
+import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
+import { type Camera, PerspectiveCamera } from "three";
+import { palette } from "../../../design/tokens";
+import {
+  type CameraPose,
+  type CameraPreset,
+  createCameraRigController,
+  orbitLimits,
+  presetPose,
+} from "./camera";
+import { createViewerModel, type ViewerModel } from "./models";
+
+type OrbitControlsHandle = ComponentRef<typeof OrbitControls>;
+
+export function StudioLighting() {
+  return (
+    <>
+      <hemisphereLight args={[palette.editorial, palette.carbon, 0.35]} />
+      <directionalLight position={[5, 8, 4]} intensity={1.6} />
+      <directionalLight position={[-6, 4, -5]} intensity={0.5} />
+      {/* Local procedural environment: rendered once (frames=1), nothing downloaded. */}
+      <Environment frames={1} resolution={128} background={false} environmentIntensity={0.6}>
+        <Lightformer form="rect" intensity={2} position={[0, 6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={1} position={[-6, 2, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 2, 1]} />
+        <Lightformer form="rect" intensity={1} position={[6, 2, -2]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 2, 1]} />
+        <Lightformer form="ring" color={palette.signal} intensity={0.4} position={[0, 2, -8]} scale={3} />
+      </Environment>
+    </>
+  );
+}
+
+export function StudioFloor() {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]} name="Viewer_Floor">
+      <circleGeometry args={[7, 48]} />
+      <meshStandardMaterial color={palette.graphite} roughness={0.92} metalness={0} />
+    </mesh>
+  );
+}
+
+/**
+ * Builds the model of the asset path on mount and disposes it on unmount (and when
+ * the path changes). Created inside an effect, so StrictMode double-mounting builds
+ * and releases a separate instance instead of reusing a disposed one.
+ */
+export function ViewerModelNode({ assetPath }: { assetPath: string }) {
+  const [model, setModel] = useState<ViewerModel | null>(null);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    const created = createViewerModel(assetPath);
+    setModel(created);
+    invalidate();
+    return () => {
+      created?.dispose();
+      setModel(null);
+    };
+  }, [assetPath, invalidate]);
+
+  return model ? <primitive object={model.root} /> : null;
+}
+
+function currentPose(camera: Camera, controls: OrbitControlsHandle | null, fallback: CameraPose): CameraPose {
+  const target = controls?.target;
+  return {
+    position: [camera.position.x, camera.position.y, camera.position.z],
+    target: target ? [target.x, target.y, target.z] : [...fallback.target],
+    fov: camera instanceof PerspectiveCamera ? camera.fov : fallback.fov,
+  };
+}
+
+function applyPose(camera: Camera, controls: OrbitControlsHandle | null, pose: CameraPose): void {
+  camera.position.set(pose.position[0], pose.position[1], pose.position[2]);
+  if (camera instanceof PerspectiveCamera && camera.fov !== pose.fov) {
+    camera.fov = pose.fov;
+    camera.updateProjectionMatrix();
+  }
+  if (controls) controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
+  else camera.lookAt(pose.target[0], pose.target[1], pose.target[2]);
+}
+
+/**
+ * OrbitControls limited by the active preset, and smooth transitions between
+ * presets. The first pose and every pose under reduced motion are applied instantly.
+ * Controls are disabled while a transition runs (no fight with the user and no
+ * distance clamping half-way between presets with different zoom limits).
+ */
+export function CameraRig({ preset, reducedMotion }: { preset: CameraPreset; reducedMotion: boolean }) {
+  const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
+  const controlsRef = useRef<OrbitControlsHandle | null>(null);
+  const rig = useMemo(() => createCameraRigController(), []);
+  const firstPose = useRef(true);
+  const limits = orbitLimits(preset);
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    const to = presetPose(preset);
+    const instant = reducedMotion || firstPose.current;
+    firstPose.current = false;
+    rig.start(currentPose(camera, controls, to), to, performance.now(), { reducedMotion: instant });
+    if (controls) controls.enabled = false;
+    invalidate();
+  }, [preset, reducedMotion, camera, rig, invalidate]);
+
+  useEffect(() => () => rig.cancel(), [rig]);
+
+  useFrame(() => {
+    const result = rig.step(performance.now());
+    if (!result) return;
+    const controls = controlsRef.current;
+    applyPose(camera, controls, result.pose);
+    if (result.done) {
+      if (controls) {
+        controls.enabled = true;
+        controls.update();
+      }
+    }
+    invalidate();
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enablePan={false}
+      enableDamping={!reducedMotion}
+      dampingFactor={0.08}
+      rotateSpeed={0.7}
+      zoomSpeed={0.8}
+      minDistance={limits.minDistance}
+      maxDistance={limits.maxDistance}
+      minPolarAngle={limits.minPolarAngle}
+      maxPolarAngle={limits.maxPolarAngle}
+    />
+  );
+}
+
+/** Reports WebGL context loss (F9 fallback) and stops listening on unmount. */
+export function ContextLossWatcher({ onContextLost }: { onContextLost?: (() => void) | undefined }) {
+  const gl = useThree((s) => s.gl);
+  const callback = useRef(onContextLost);
+  useEffect(() => {
+    callback.current = onContextLost;
+  }, [onContextLost]);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handle = () => callback.current?.();
+    canvas.addEventListener("webglcontextlost", handle);
+    return () => canvas.removeEventListener("webglcontextlost", handle);
+  }, [gl]);
+
+  return null;
+}
+
+export interface SceneProps {
+  assetPath: string;
+  preset: CameraPreset;
+  reducedMotion: boolean;
+  onContextLost?: (() => void) | undefined;
+}
+
+export default function Scene({ assetPath, preset, reducedMotion, onContextLost }: SceneProps) {
+  return (
+    <>
+      <color attach="background" args={[palette.carbon]} />
+      <StudioLighting />
+      <StudioFloor />
+      <ViewerModelNode assetPath={assetPath} />
+      <CameraRig preset={preset} reducedMotion={reducedMotion} />
+      <ContextLossWatcher onContextLost={onContextLost} />
+    </>
+  );
+}
