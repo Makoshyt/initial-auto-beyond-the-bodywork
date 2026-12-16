@@ -102,6 +102,16 @@
       "label": "3D viewer",
       "canvas": "Interactive 3D view of the demonstration vehicle. Drag to rotate, scroll or pinch to zoom.",
       "loading": "Loading the 3D viewer…"
+    },
+    "parts": {
+      "title": "Components",
+      "selected": "Selected: {{name}}",
+      "none": "No component selected.",
+      "clearSelection": "Clear selection",
+      "showAll": "Show all parts",
+      "isolate": "Isolate {{name}}",
+      "isolateShort": "Isolate",
+      "escHint": "Press Esc to clear the selection."
     }
   },
   "about": {

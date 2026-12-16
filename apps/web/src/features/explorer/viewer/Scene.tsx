@@ -8,10 +8,12 @@
  * this file only copies them into Three.js objects. Must be rendered inside <Canvas>.
  */
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { useFrame, useThree } from "@react-three/fiber";
+import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import { type Camera, PerspectiveCamera } from "three";
 import { palette } from "../../../design/tokens";
+import { type ComponentVisual, isClickGesture, isVisualPickable, type PickHit, pickComponent } from "../selection";
+import { createHighlightController, type HighlightController } from "./highlight";
 import {
   type CameraPose,
   type CameraPreset,
@@ -54,7 +56,7 @@ export function StudioFloor() {
  * the path changes). Created inside an effect, so StrictMode double-mounting builds
  * and releases a separate instance instead of reusing a disposed one.
  */
-export function ViewerModelNode({ assetPath }: { assetPath: string }) {
+export function ViewerModelNode({ assetPath, selection }: { assetPath: string; selection?: SceneSelection | undefined }) {
   const [model, setModel] = useState<ViewerModel | null>(null);
   const invalidate = useThree((s) => s.invalidate);
 
@@ -68,7 +70,75 @@ export function ViewerModelNode({ assetPath }: { assetPath: string }) {
     };
   }, [assetPath, invalidate]);
 
-  return model ? <primitive object={model.root} /> : null;
+  if (!model) return null;
+  if (!selection) return <primitive object={model.root} />;
+  return <SelectableModel model={model} selection={selection} />;
+}
+
+/** Selection wiring handed from the Viewer to the scene (all decisions in selection.ts). */
+export interface SceneSelection {
+  /** nodeName → component id. */
+  index: ReadonlyMap<string, string>;
+  /** Visual state per component id. */
+  visuals: ReadonlyMap<string, ComponentVisual>;
+  /** Selectable component ids declared by the package. */
+  selectableIds: ReadonlySet<string>;
+  /** Whether hover feedback is enabled (fine pointer devices only). */
+  hoverEnabled: boolean;
+  onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
+}
+
+/**
+ * Raycast by click/tap (R3F pointer events) mapped to IVF components, and material
+ * swaps for highlight/isolation through a per-model highlight controller.
+ */
+function SelectableModel({ model, selection }: { model: ViewerModel; selection: SceneSelection }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const { index, visuals, selectableIds, hoverEnabled, onSelect, onHover } = selection;
+  const [controller, setController] = useState<HighlightController | null>(null);
+
+  // Created in an effect (not useMemo) so StrictMode re-mounts get a live controller.
+  useEffect(() => {
+    const created = createHighlightController(model.root, index);
+    setController(created);
+    return () => {
+      created.dispose();
+      setController(null);
+    };
+  }, [model, index]);
+
+  useEffect(() => {
+    if (!controller) return;
+    controller.apply(visuals);
+    invalidate();
+  }, [controller, visuals, invalidate]);
+
+  const isPickable = (id: string) => selectableIds.has(id) && isVisualPickable(visuals.get(id) ?? "normal");
+  const pick = (event: { intersections: ReadonlyArray<PickHit> }) =>
+    pickComponent(event.intersections, index, isPickable);
+
+  return (
+    <primitive
+      object={model.root}
+      onClick={(event: ThreeEvent<MouseEvent>) => {
+        if (!isClickGesture(event.delta)) return;
+        event.stopPropagation();
+        const id = pick(event);
+        if (id !== null) onSelect(id);
+      }}
+      onPointerMove={
+        hoverEnabled
+          ? (event: ThreeEvent<PointerEvent>) => {
+              if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+              event.stopPropagation();
+              onHover(pick(event));
+            }
+          : undefined
+      }
+      onPointerOut={hoverEnabled ? () => onHover(null) : undefined}
+    />
+  );
 }
 
 function currentPose(camera: Camera, controls: OrbitControlsHandle | null, fallback: CameraPose): CameraPose {
@@ -170,15 +240,17 @@ export interface SceneProps {
   preset: CameraPreset;
   reducedMotion: boolean;
   onContextLost?: (() => void) | undefined;
+  /** Selection/highlight wiring; without it the model is display-only. */
+  selection?: SceneSelection | undefined;
 }
 
-export default function Scene({ assetPath, preset, reducedMotion, onContextLost }: SceneProps) {
+export default function Scene({ assetPath, preset, reducedMotion, onContextLost, selection }: SceneProps) {
   return (
     <>
       <color attach="background" args={[palette.carbon]} />
       <StudioLighting />
       <StudioFloor />
-      <ViewerModelNode assetPath={assetPath} />
+      <ViewerModelNode assetPath={assetPath} selection={selection} />
       <CameraRig preset={preset} reducedMotion={reducedMotion} />
       <ContextLossWatcher onContextLost={onContextLost} />
     </>

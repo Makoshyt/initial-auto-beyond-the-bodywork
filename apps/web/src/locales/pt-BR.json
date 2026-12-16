@@ -102,6 +102,16 @@
       "label": "Visualizador 3D",
       "canvas": "Vista 3D interativa do veículo de demonstração. Arraste para girar; use a roda do mouse ou o gesto de pinça para dar zoom.",
       "loading": "Carregando o visualizador 3D…"
+    },
+    "parts": {
+      "title": "Componentes",
+      "selected": "Selecionado: {{name}}",
+      "none": "Nenhum componente selecionado.",
+      "clearSelection": "Limpar seleção",
+      "showAll": "Mostrar todas as peças",
+      "isolate": "Isolar {{name}}",
+      "isolateShort": "Isolar",
+      "escHint": "Pressione Esc para limpar a seleção."
     }
   },
   "about": {

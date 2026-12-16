@@ -12,9 +12,12 @@
  */
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { type CapabilitySource, getCapabilities } from "../capabilities";
+import { buildNodeIndex, computeVisuals, type IsolationStyle, type SelectableComponentSource } from "../selection";
 import { type ExplorerMode, useExplorerStore } from "../store";
+import { useEscapeClearsSelection, useFineHover } from "../useSelectionInput";
 import {
   CAMERA_FAR,
   CAMERA_NEAR,
@@ -23,14 +26,22 @@ import {
   pickCameraPreset,
 } from "./camera";
 import { dprForFactor, INITIAL_QUALITY_FACTOR } from "./quality";
-import Scene from "./Scene";
+import Scene, { type SceneSelection } from "./Scene";
 import { useReducedMotion } from "./useReducedMotion";
+
+type ViewerComponentSource = NonNullable<CapabilitySource["components"]>[number] & SelectableComponentSource;
 
 export interface ViewerProps {
   /** IVF asset path of the model (e.g. `procedural:ae86-demo`). */
   assetPath: string;
   /** IVF manifest `cameras`. */
   cameras?: ReadonlyArray<CameraPresetSource> | undefined;
+  /** IVF manifest `systems` (needed to know which components are body parts). */
+  systems?: CapabilitySource["systems"] | undefined;
+  /** IVF manifest `components`; without them the model is display-only (no selection). */
+  components?: ReadonlyArray<ViewerComponentSource> | undefined;
+  /** How non-isolated parts are shown during an isolation (default: dimmed). */
+  isolationStyle?: IsolationStyle | undefined;
   /** Active preset id; defaults to the explorer store. */
   cameraId?: string | null | undefined;
   /** Active explorer mode; defaults to the explorer store. */
@@ -54,10 +65,51 @@ export default function Viewer({
   reducedMotion,
   onContextLost,
   className,
+  systems,
+  components,
+  isolationStyle = "dim",
 }: ViewerProps) {
   const { t } = useTranslation();
   const storeCameraId = useExplorerStore((s) => s.cameraId);
   const storeMode = useExplorerStore((s) => s.mode);
+  const selectedId = useExplorerStore((s) => s.selectedId);
+  const isolatedIds = useExplorerStore((s) => s.isolatedIds);
+  const bodyVisible = useExplorerStore((s) => s.bodyVisible);
+  const select = useExplorerStore((s) => s.select);
+  const hoverEnabled = useFineHover();
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hoverEnabled) setHoveredId(null);
+  }, [hoverEnabled]);
+
+  const clearSelection = useCallback(() => select(null), [select]);
+  useEscapeClearsSelection(clearSelection, components !== undefined);
+
+  const caps = useMemo(
+    () => getCapabilities({ ...(systems ? { systems } : {}), ...(components ? { components } : {}) }),
+    [systems, components],
+  );
+  const index = useMemo(() => buildNodeIndex(components), [components]);
+  const selectableIds = useMemo(() => new Set(caps.selectableIds), [caps]);
+  const bodyIds = useMemo(() => new Set(caps.bodyIds), [caps]);
+  const componentIds = useMemo(() => [...new Set(index.values())], [index]);
+  const visuals = useMemo(
+    () =>
+      computeVisuals({ selectedId, isolatedIds, bodyVisible }, componentIds, {
+        hoveredId: hoverEnabled ? hoveredId : null,
+        bodyIds,
+        isolationStyle,
+      }),
+    [selectedId, isolatedIds, bodyVisible, componentIds, hoverEnabled, hoveredId, bodyIds, isolationStyle],
+  );
+  const selection = useMemo<SceneSelection | undefined>(
+    () =>
+      components === undefined
+        ? undefined
+        : { index, visuals, selectableIds, hoverEnabled, onSelect: select, onHover: setHoveredId },
+    [components, index, visuals, selectableIds, hoverEnabled, select],
+  );
   const prefersReduced = useReducedMotion();
   const reduced = reducedMotion ?? prefersReduced;
 
@@ -103,7 +155,13 @@ export default function Viewer({
           onChange={onQualityChange}
           onFallback={onQualityFallback}
         />
-        <Scene assetPath={assetPath} preset={preset} reducedMotion={reduced} onContextLost={onContextLost} />
+        <Scene
+          assetPath={assetPath}
+          preset={preset}
+          reducedMotion={reduced}
+          onContextLost={onContextLost}
+          selection={selection}
+        />
       </Canvas>
       <p
         role="note"

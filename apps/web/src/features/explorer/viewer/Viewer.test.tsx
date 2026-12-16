@@ -184,6 +184,98 @@ describe("Viewer motion and context loss", () => {
   });
 });
 
+describe("Viewer selection, highlight and isolation", () => {
+  const { systems, components } = manifest;
+  const renderWithParts = () =>
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} systems={systems} components={components} />);
+  const selection = () => last(captured.scene).selection;
+
+  function mockPointer(fine: boolean) {
+    const matchMedia = vi.fn((query: string) => ({
+      matches: query.includes("pointer: fine") ? fine : false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("matchMedia", matchMedia);
+    (window as any).matchMedia = matchMedia;
+  }
+
+  it("is display-only without components", () => {
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} />);
+    expect(selection()).toBeUndefined();
+  });
+
+  it("maps scene nodes to the declared selectable components", () => {
+    renderWithParts();
+    const s = selection();
+    expect(s.index.get("Body_Hood")).toBe("hood");
+    expect(s.index.get("Engine_Crankshaft")).toBe("crankshaft");
+    expect([...s.selectableIds].sort()).toEqual(components.map((c) => c.id).sort());
+    expect([...s.visuals.values()].every((v: string) => v === "normal")).toBe(true);
+  });
+
+  it("selecting in the canvas updates the store and highlights the part", () => {
+    renderWithParts();
+    act(() => selection().onSelect("crankshaft"));
+    expect(useExplorerStore.getState().selectedId).toBe("crankshaft");
+    expect(selection().visuals.get("crankshaft")).toBe("selected");
+    expect(selection().visuals.get("piston-1")).toBe("normal");
+  });
+
+  it("dims the other parts while isolating and hides the body on demand", () => {
+    renderWithParts();
+    act(() => useExplorerStore.getState().isolate(["crankshaft", "rod-1"]));
+    expect(selection().visuals.get("crankshaft")).toBe("normal");
+    expect(selection().visuals.get("piston-1")).toBe("dimmed");
+    act(() => useExplorerStore.getState().clearIsolation());
+    act(() => useExplorerStore.getState().setBodyVisible(false));
+    expect(selection().visuals.get("body-shell")).toBe("hidden");
+    expect(selection().visuals.get("hood")).toBe("hidden");
+    expect(selection().visuals.get("engine-block")).toBe("normal");
+  });
+
+  it("can hide instead of dim the non-isolated parts", () => {
+    render(
+      <Viewer
+        assetPath="procedural:ae86-demo"
+        cameras={cameras}
+        systems={systems}
+        components={components}
+        isolationStyle="hide"
+      />,
+    );
+    act(() => useExplorerStore.getState().isolate(["crankshaft"]));
+    expect(selection().visuals.get("piston-1")).toBe("hidden");
+  });
+
+  it("Esc clears the selection", () => {
+    renderWithParts();
+    act(() => useExplorerStore.getState().select("hood"));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(useExplorerStore.getState().selectedId).toBeNull();
+  });
+
+  it("has no hover on touch/coarse pointers", () => {
+    mockPointer(false);
+    renderWithParts();
+    expect(selection().hoverEnabled).toBe(false);
+    act(() => selection().onHover("crankshaft"));
+    expect(selection().visuals.get("crankshaft")).toBe("normal");
+  });
+
+  it("shows a hover highlight with a fine pointer", () => {
+    mockPointer(true);
+    renderWithParts();
+    expect(selection().hoverEnabled).toBe(true);
+    act(() => selection().onHover("crankshaft"));
+    expect(selection().visuals.get("crankshaft")).toBe("hovered");
+    act(() => selection().onHover(null));
+    expect(selection().visuals.get("crankshaft")).toBe("normal");
+  });
+});
+
 describe("Scene source (static checks)", () => {
   const scene = readFileSync(join(HERE, "Scene.tsx"), "utf8");
 
@@ -204,5 +296,15 @@ describe("Scene source (static checks)", () => {
 
   it("disposes the model it builds", () => {
     expect(scene).toMatch(/created\?\.dispose\(\)/);
+  });
+
+  it("raycasts clicks/taps through the selection rules and disposes the highlight controller", () => {
+    expect(scene).toMatch(/onClick=/);
+    expect(scene).toContain("isClickGesture(event.delta)");
+    expect(scene).toContain("pickComponent(event.intersections");
+    expect(scene).toMatch(/createHighlightController\(/);
+    expect(scene).toMatch(/created\.dispose\(\)/);
+    // Hover handlers exist only when hover is enabled (fine pointer).
+    expect(scene).toMatch(/onPointerMove=\{\s*hoverEnabled/);
   });
 });

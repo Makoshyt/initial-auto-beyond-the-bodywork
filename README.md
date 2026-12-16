@@ -234,6 +234,23 @@ limits, transitions, DPR) are pure functions in `camera.ts` and `quality.ts`, te
 without WebGL. `Viewer.test.tsx` replaces Canvas/drei with DOM stand-ins. Tests:
 `apps/web/src/features/explorer/viewer/*.test.ts(x)`.
 
+### Selection, highlight and isolation
+
+Pass the manifest `systems` and `components` to `Viewer` to enable selection. A click or tap
+(pointer travel ≤ 6 px, so orbiting never selects) raycasts the model. The hit mesh is mapped to
+its IVF component through the `nodeName`, skipping hidden parts and parts dimmed by isolation.
+Only components that declare `select` can be picked. The selected part gets a subtle
+performance-red emissive. Hover feedback exists only on fine-pointer devices
+(`(hover: hover) and (pointer: fine)`). Isolation dims the other parts (or hides them with
+`isolationStyle="hide"`), and hiding the body hides the body components that declare `hide`. Esc
+clears the selection. Shared materials are never mutated: `viewer/highlight.ts` swaps in cached
+material variants and restores and disposes them on unmount.
+`features/explorer/ComponentList.tsx` is a keyboard-accessible list outside the canvas
+(`aria-pressed` toggles grouped by system, plus "Isolate" for components declaring `isolate`).
+It shares the explorer store with the canvas, so it also works without WebGL. Rules live in
+`features/explorer/selection.ts` (pure). Tests: `selection.test.ts`, `ComponentList.test.tsx`,
+`viewer/highlight.test.ts`, `viewer/Viewer.test.tsx`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
