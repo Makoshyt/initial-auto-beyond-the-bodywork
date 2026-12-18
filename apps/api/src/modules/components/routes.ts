@@ -1,0 +1,45 @@
+/** HTTP routes of the components domain (mounted under /api/v1). */
+import type { FastifyPluginAsync } from "fastify";
+import { slugParamsSchema } from "../../shared/schemas.js";
+import {
+  componentPageSchema,
+  componentParamsSchema,
+  componentSchema,
+  listComponentsQuerySchema,
+  type ComponentParams,
+  type ListComponentsQuery,
+} from "./dto.js";
+import type { ComponentService } from "./service.js";
+
+export interface ComponentRoutesOptions {
+  service: ComponentService;
+}
+
+export const componentRoutes: FastifyPluginAsync<ComponentRoutesOptions> = async (app, { service }) => {
+  app.get<{ Params: { slug: string }; Querystring: ListComponentsQuery }>(
+    "/vehicles/:slug/components",
+    {
+      schema: {
+        tags: ["components"],
+        summary: "List the components of a vehicle",
+        params: slugParamsSchema,
+        querystring: listComponentsQuerySchema,
+        response: { 200: componentPageSchema },
+      },
+    },
+    async (request) => service.listByVehicle(request.params.slug, request.query),
+  );
+
+  app.get<{ Params: ComponentParams }>(
+    "/vehicles/:slug/components/:componentId",
+    {
+      schema: {
+        tags: ["components"],
+        summary: "Get a component with relations, failure symptoms and references",
+        params: componentParamsSchema,
+        response: { 200: componentSchema },
+      },
+    },
+    async (request) => service.get(request.params.slug, request.params.componentId),
+  );
+};

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev:web": "vite",
-    "dev:api": "tsx watch apps/api/src/index.ts",
+    "dev:api": "tsx watch apps/api/src/server.ts",
     "build": "tsc -b && vite build",
     "preview:web": "vite preview",
     "test": "vitest run",

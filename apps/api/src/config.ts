@@ -1,0 +1,101 @@
+/**
+ * Validated configuration of the API, read only from environment variables.
+ *
+ * | Variable      | Required | Default                 | Rule                                      |
+ * |---------------|----------|-------------------------|-------------------------------------------|
+ * | DATABASE_URL  | yes      | —                       | `postgres://` or `postgresql://` URL      |
+ * | CORS_ORIGINS  | no       | `http://localhost:5173` | comma-separated http(s) origins, no `*`   |
+ * | PORT          | no       | `3000`                  | integer 1–65535                           |
+ * | HOST          | no       | `127.0.0.1`             | non-empty host name or address            |
+ * | LOG_LEVEL     | no       | `info`                  | fatal, error, warn, info, debug, trace, silent |
+ *
+ * Error messages name the variable and the rule but never echo the value, so a
+ * misconfigured DATABASE_URL (which contains credentials) never reaches the logs.
+ */
+export const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+export const DEFAULT_CORS_ORIGINS = ["http://localhost:5173"] as const;
+
+export interface AppConfig {
+  /** Connection string; optional only for apps built with injected repositories (tests). */
+  databaseUrl?: string | undefined;
+  /** Exact origins allowed by CORS; empty means cross-origin requests get no CORS headers. */
+  corsOrigins: string[];
+  port: number;
+  host: string;
+  logLevel: LogLevel;
+}
+
+export class ConfigError extends Error {
+  constructor(readonly problems: string[]) {
+    super(`Invalid API configuration:\n- ${problems.join("\n- ")}`);
+    this.name = "ConfigError";
+  }
+}
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+function present(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+/** Normalizes one origin (`scheme://host[:port]`) or returns null when it is not one. */
+export function parseOrigin(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  if (url.username || url.password || url.search || url.hash) return null;
+  if (url.pathname !== "/") return null;
+  return url.origin;
+}
+
+export function loadConfig(env: Env = process.env): AppConfig {
+  const problems: string[] = [];
+
+  const databaseUrl = present(env["DATABASE_URL"]);
+  if (!databaseUrl) problems.push("DATABASE_URL is required");
+  else if (!/^postgres(?:ql)?:\/\//i.test(databaseUrl)) {
+    problems.push("DATABASE_URL must start with postgres:// or postgresql://");
+  }
+
+  let corsOrigins: string[] = [...DEFAULT_CORS_ORIGINS];
+  const rawCors = env["CORS_ORIGINS"];
+  if (rawCors !== undefined) {
+    corsOrigins = [];
+    for (const entry of rawCors.split(",").map((s) => s.trim()).filter(Boolean)) {
+      if (entry === "*") {
+        problems.push("CORS_ORIGINS must list explicit origins; '*' is not allowed");
+        continue;
+      }
+      const origin = parseOrigin(entry);
+      if (origin === null) problems.push(`CORS_ORIGINS has an entry that is not an http(s) origin: "${entry}"`);
+      else if (!corsOrigins.includes(origin)) corsOrigins.push(origin);
+    }
+  }
+
+  let port = 3000;
+  const rawPort = present(env["PORT"]);
+  if (rawPort !== undefined) {
+    port = /^\d{1,5}$/.test(rawPort) ? Number(rawPort) : Number.NaN;
+    if (!Number.isInteger(port) || port < 1 || port > 65535) problems.push("PORT must be an integer between 1 and 65535");
+  }
+
+  const host = present(env["HOST"]) ?? "127.0.0.1";
+
+  let logLevel: LogLevel = "info";
+  const rawLevel = present(env["LOG_LEVEL"]);
+  if (rawLevel !== undefined) {
+    const level = rawLevel.toLowerCase();
+    if ((LOG_LEVELS as readonly string[]).includes(level)) logLevel = level as LogLevel;
+    else problems.push(`LOG_LEVEL must be one of: ${LOG_LEVELS.join(", ")}`);
+  }
+
+  if (problems.length > 0) throw new ConfigError(problems);
+  return { databaseUrl, corsOrigins, port, host, logLevel };
+}

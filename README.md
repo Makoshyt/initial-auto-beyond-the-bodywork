@@ -136,8 +136,49 @@ Garage, technical sheet and fallback acceptance tests live in
 
 They also run axe-core on `/garage`, `/garage/:id` and the fallback, in English and Portuguese.
 
-Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
+
+## Catalog API (`apps/api`)
+
+Fastify REST API organized by domain. Each module in `apps/api/src/modules/<domain>/` has
+`routes.ts` (HTTP + JSON Schema validation), `service.ts` (rules, 404s), `repository.ts`
+(PostgreSQL with parameterized queries + an in-memory implementation over validated IVF
+packages) and `dto.ts` (public types, response schemas, mappers).
+
+| Endpoint (prefix `/api/v1`) | Description |
+|---|---|
+| `GET /manufacturers?limit&cursor` | Manufacturers (cursor pagination by slug) |
+| `GET /manufacturers/:slug` | One manufacturer |
+| `GET /vehicles?limit&cursor&manufacturer` | Vehicles with garage key specs |
+| `GET /vehicles/:slug` | Vehicle, technical sheet (unit, source, status) and systems |
+| `GET /vehicles/:slug/components?limit&cursor&system` | Components of a vehicle |
+| `GET /vehicles/:slug/components/:componentId` | Component with relations, failure symptoms and references |
+| `GET /vehicles/:slug/references` | References cited by the package |
+
+`limit` defaults to 20 (max 50). Invalid parameters (or unknown ones) return `400`, missing
+resources `404`, unexpected failures a generic `500`; all errors are RFC 9457
+`application/problem+json`.
+
+Configuration comes only from environment variables (validated in `config.ts`; values are
+never echoed in errors):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `DATABASE_URL` | — (required) | `postgres://` or `postgresql://` |
+| `CORS_ORIGINS` | `http://localhost:5173` | comma-separated exact origins; `*` is rejected; empty disables CORS |
+| `PORT` | `3000` | |
+| `HOST` | `127.0.0.1` | use `0.0.0.0` inside containers |
+| `LOG_LEVEL` | `info` | `fatal`…`trace`, `silent` |
+
+```bash
+DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run dev:api
+```
+
+Logs are structured JSON (pino) with only method, path (no query string), status and timing:
+no headers, cookies, client IPs or connection data. Tests build the app with
+`buildApp(config, { repositories: createMemoryRepositories([manifest]) })` and `app.inject()`,
+without database or network. The database schema and migrations, the IVF seed, OpenAPI and
+rate limiting are delivered in the next tasks of phase E5.
 
 ## Design system
 
