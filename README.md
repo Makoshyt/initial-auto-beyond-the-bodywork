@@ -288,8 +288,8 @@ Tests: `viewer/dispose.test.ts`, `viewer/contextLoss.test.ts`, `viewer/Scene.tes
 
 ### Explorer page (`/explore/:vehicleId`)
 
-`pages/ExplorePage.tsx` loads the vehicle package through `features/explorer/vehiclePackages.ts`.
-At this stage the registry holds the bundled `ae86-demo` example. Every manifest is validated with
+`pages/ExplorePage.tsx` loads the vehicle package through `features/explorer/vehiclePackages.ts`,
+which reads the static vehicle repository (see below). Every manifest is validated with
 the IVF validator (JSON Schema + semantic checks), and its id must match the URL. The page then
 shows the viewer at full height, a minimal mode toolbar (`ModeToolbar.tsx`, listing only the modes
 the package supports), and a side panel with the view controls and the component list. The label
@@ -297,6 +297,21 @@ the package supports), and a side panel with the view controls and the component
 (`features/explorer/webgl.ts`) the 3D chunk is not downloaded, and the panel and controls stay
 available. Unknown vehicles and invalid packages get a friendly, translated message; malformed ids
 render the 404 page. Tests: `pages/ExplorePage.test.tsx`, `features/explorer/vehiclePackages.test.ts`.
+
+### Vehicle data source (`apps/web/src/data`)
+
+Pages read vehicles through the `VehicleRepository` interface (`data/vehicleRepository.ts`):
+`listVehicles()` returns light summaries for the garage, and `getVehicle(id)` returns the full
+validated manifest, or *not-found* / *invalid* with the validation errors. The current
+implementation, `StaticIvfRepository` (`data/staticIvfRepository.ts`), finds every
+`packages/ivf-examples/<id>/vehicle.ivf.json` with `import.meta.glob`. It validates each manifest
+once with the IVF validator, requires the manifest id to match its directory, and leaves invalid
+packages out of the list. Garage summaries copy specs straight from the manifest, keeping unit,
+source and status. A column the package does not declare (for example power) stays empty and is
+never filled in. Components get the repository from `useVehicleRepository()`
+(`data/VehicleRepositoryContext.tsx`), so the HTTP implementation planned for E6 can be swapped in
+with `VehicleRepositoryProvider` without changing them. Tests: `data/staticIvfRepository.test.ts`,
+`data/VehicleRepositoryContext.test.tsx`.
 
 ## License
 
