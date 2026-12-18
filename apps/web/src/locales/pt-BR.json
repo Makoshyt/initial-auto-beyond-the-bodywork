@@ -112,6 +112,15 @@
       "isolate": "Isolar {{name}}",
       "isolateShort": "Isolar",
       "escHint": "Pressione Esc para limpar a seleção."
+    },
+    "controls": {
+      "title": "Controles da vista",
+      "explode": "Vista explodida",
+      "explodeValue": "{{percent}}% explodido",
+      "hideBody": "Ocultar carroceria",
+      "openHood": "Abrir capô",
+      "openDoors": "Abrir portas",
+      "restore": "Restaurar"
     }
   },
   "about": {

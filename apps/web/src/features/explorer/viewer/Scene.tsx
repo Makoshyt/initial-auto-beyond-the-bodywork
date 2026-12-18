@@ -12,6 +12,8 @@ import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import { type Camera, PerspectiveCamera } from "three";
 import { palette } from "../../../design/tokens";
+import { type ArticulatedPart, OPENING_RATE_PER_SECOND, stepOpenings } from "../articulation";
+import { type ArticulationController, createArticulationController } from "./articulator";
 import { type ComponentVisual, isClickGesture, isVisualPickable, type PickHit, pickComponent } from "../selection";
 import { createHighlightController, type HighlightController } from "./highlight";
 import {
@@ -56,7 +58,17 @@ export function StudioFloor() {
  * the path changes). Created inside an effect, so StrictMode double-mounting builds
  * and releases a separate instance instead of reusing a disposed one.
  */
-export function ViewerModelNode({ assetPath, selection }: { assetPath: string; selection?: SceneSelection | undefined }) {
+export function ViewerModelNode({
+  assetPath,
+  selection,
+  articulation,
+  reducedMotion = false,
+}: {
+  assetPath: string;
+  selection?: SceneSelection | undefined;
+  articulation?: SceneArticulation | undefined;
+  reducedMotion?: boolean | undefined;
+}) {
   const [model, setModel] = useState<ViewerModel | null>(null);
   const invalidate = useThree((s) => s.invalidate);
 
@@ -70,9 +82,77 @@ export function ViewerModelNode({ assetPath, selection }: { assetPath: string; s
     };
   }, [assetPath, invalidate]);
 
+  useArticulation(model, articulation, reducedMotion);
+
   if (!model) return null;
   if (!selection) return <primitive object={model.root} />;
   return <SelectableModel model={model} selection={selection} />;
+}
+
+/** Exploded view and openings handed from the Viewer to the scene (math in articulation.ts). */
+export interface SceneArticulation {
+  /** Parts that move (explode offset and/or open hinge declared by the package). */
+  parts: readonly ArticulatedPart[];
+  /** Explode factor 0..1 (applied immediately: it follows the slider). */
+  explode: number;
+  /** Target opening factor 0..1 by component id (animated unless reduced motion). */
+  openings: Readonly<Record<string, number>>;
+}
+
+/**
+ * Moves the model nodes: explode offsets follow the slider immediately; openings
+ * travel smoothly towards the store values (instantly under reduced motion). With
+ * `frameloop="demand"`, frames are requested only while an opening is moving.
+ * The controller restores every node to its rest transform when it is disposed.
+ */
+function useArticulation(
+  model: ViewerModel | null,
+  articulation: SceneArticulation | undefined,
+  reducedMotion: boolean,
+): void {
+  const invalidate = useThree((s) => s.invalidate);
+  const parts = articulation?.parts;
+  const [controller, setController] = useState<ArticulationController | null>(null);
+  const displayed = useRef<Record<string, number>>({});
+  const target = useRef<{ explode: number; openings: Readonly<Record<string, number>>; reduced: boolean }>({
+    explode: 0,
+    openings: {},
+    reduced: reducedMotion,
+  });
+
+  useEffect(() => {
+    if (!model || !parts || parts.length === 0) return;
+    const created = createArticulationController(model.root, parts);
+    displayed.current = {};
+    setController(created);
+    return () => {
+      created.dispose();
+      setController(null);
+    };
+  }, [model, parts]);
+
+  const explode = articulation?.explode ?? 0;
+  const openings = articulation?.openings;
+  useEffect(() => {
+    target.current = { explode, openings: openings ?? {}, reduced: reducedMotion };
+    if (!controller) return;
+    if (reducedMotion) {
+      displayed.current = stepOpenings(displayed.current, target.current.openings, controller.partIds, 0, Infinity).values;
+    }
+    controller.apply(explode, displayed.current);
+    invalidate();
+  }, [controller, explode, openings, reducedMotion, invalidate]);
+
+  useFrame((_, delta) => {
+    if (!controller) return;
+    const { explode: e, openings: o, reduced } = target.current;
+    const step = stepOpenings(displayed.current, o, controller.partIds, delta, reduced ? Infinity : OPENING_RATE_PER_SECOND);
+    if (!step.changed) return;
+    displayed.current = step.values;
+    controller.apply(e, step.values);
+    // This frame renders the new pose; keep requesting frames only while moving.
+    if (!step.done) invalidate();
+  });
 }
 
 /** Selection wiring handed from the Viewer to the scene (all decisions in selection.ts). */
@@ -242,15 +322,22 @@ export interface SceneProps {
   onContextLost?: (() => void) | undefined;
   /** Selection/highlight wiring; without it the model is display-only. */
   selection?: SceneSelection | undefined;
+  /** Exploded view and openings; without it the model stays at rest. */
+  articulation?: SceneArticulation | undefined;
 }
 
-export default function Scene({ assetPath, preset, reducedMotion, onContextLost, selection }: SceneProps) {
+export default function Scene({ assetPath, preset, reducedMotion, onContextLost, selection, articulation }: SceneProps) {
   return (
     <>
       <color attach="background" args={[palette.carbon]} />
       <StudioLighting />
       <StudioFloor />
-      <ViewerModelNode assetPath={assetPath} selection={selection} />
+      <ViewerModelNode
+        assetPath={assetPath}
+        selection={selection}
+        articulation={articulation}
+        reducedMotion={reducedMotion}
+      />
       <CameraRig preset={preset} reducedMotion={reducedMotion} />
       <ContextLossWatcher onContextLost={onContextLost} />
     </>

@@ -112,6 +112,15 @@
       "isolate": "Isolate {{name}}",
       "isolateShort": "Isolate",
       "escHint": "Press Esc to clear the selection."
+    },
+    "controls": {
+      "title": "View controls",
+      "explode": "Exploded view",
+      "explodeValue": "{{percent}}% exploded",
+      "hideBody": "Hide body",
+      "openHood": "Open hood",
+      "openDoors": "Open doors",
+      "restore": "Restore"
     }
   },
   "about": {

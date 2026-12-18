@@ -26,7 +26,8 @@ import {
   pickCameraPreset,
 } from "./camera";
 import { dprForFactor, INITIAL_QUALITY_FACTOR } from "./quality";
-import Scene, { type SceneSelection } from "./Scene";
+import { buildArticulatedParts } from "../articulation";
+import Scene, { type SceneArticulation, type SceneSelection } from "./Scene";
 import { useReducedMotion } from "./useReducedMotion";
 
 type ViewerComponentSource = NonNullable<CapabilitySource["components"]>[number] & SelectableComponentSource;
@@ -110,6 +111,16 @@ export default function Viewer({
         : { index, visuals, selectableIds, hoverEnabled, onSelect: select, onHover: setHoveredId },
     [components, index, visuals, selectableIds, hoverEnabled, select],
   );
+  const explode = useExplorerStore((s) => s.explode);
+  const openings = useExplorerStore((s) => s.openings);
+  const parts = useMemo(
+    () => buildArticulatedParts({ ...(systems ? { systems } : {}), ...(components ? { components } : {}) }),
+    [systems, components],
+  );
+  const articulation = useMemo<SceneArticulation | undefined>(
+    () => (parts.length === 0 ? undefined : { parts, explode, openings }),
+    [parts, explode, openings],
+  );
   const prefersReduced = useReducedMotion();
   const reduced = reducedMotion ?? prefersReduced;
 
@@ -161,6 +172,7 @@ export default function Viewer({
           reducedMotion={reduced}
           onContextLost={onContextLost}
           selection={selection}
+          articulation={articulation}
         />
       </Canvas>
       <p

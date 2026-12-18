@@ -251,6 +251,20 @@ It shares the explorer store with the canvas, so it also works without WebGL. Ru
 `features/explorer/selection.ts` (pure). Tests: `selection.test.ts`, `ComponentList.test.tsx`,
 `viewer/highlight.test.ts`, `viewer/Viewer.test.tsx`.
 
+### Exploded view, body and openings
+
+`features/explorer/articulation.ts` (pure) computes the poses. `computeExplodedPosition(base,
+offset, factor)` returns `base + offset × factor` with the factor clamped to 0..1, and openings
+rotate a node about the IVF `open` hinge (`pivot`, `axis`, `angleDeg × factor`). The hinge is
+applied first and the explode offset second. `viewer/articulator.ts` captures each moving node's
+rest transform once and recomputes every pose from it, so factor 0 (and unmount) restores the
+original transform exactly. The explode factor follows the slider immediately. Openings animate
+for about 0.6 s, or instantly under `prefers-reduced-motion`.
+`features/explorer/ArticulationControls.tsx` provides a labelled range slider (0..1) plus
+"Hide body", "Open hood" and "Open doors" toggles, each shown only when the package declares it.
+"Restore" resets the explorer to its initial state. Tests: `articulation.test.ts`,
+`ArticulationControls.test.tsx`, `viewer/articulator.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

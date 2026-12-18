@@ -265,6 +265,25 @@ describe("Viewer selection, highlight and isolation", () => {
     expect(selection().visuals.get("crankshaft")).toBe("normal");
   });
 
+  it("hands the declared moving parts, explode factor and openings to the scene", () => {
+    renderWithParts();
+    const articulation = () => last(captured.scene).articulation;
+    expect(articulation().explode).toBe(0);
+    expect(articulation().parts.map((p: { id: string }) => p.id)).toEqual(
+      expect.arrayContaining(["hood", "door-left", "door-right", "crankshaft"]),
+    );
+    expect(articulation().parts.map((p: { id: string }) => p.id)).not.toContain("body-shell");
+    act(() => {
+      useExplorerStore.getState().setExplode(0.7);
+      useExplorerStore.getState().setOpening("hood", 1);
+    });
+    expect(articulation().explode).toBeCloseTo(0.7);
+    expect(articulation().openings).toEqual({ hood: 1 });
+    act(() => useExplorerStore.getState().reset());
+    expect(articulation().explode).toBe(0);
+    expect(articulation().openings).toEqual({});
+  });
+
   it("shows a hover highlight with a fine pointer", () => {
     mockPointer(true);
     renderWithParts();
