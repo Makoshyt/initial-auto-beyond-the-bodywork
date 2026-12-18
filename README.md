@@ -294,8 +294,8 @@ the IVF validator (JSON Schema + semantic checks), and its id must match the URL
 shows the viewer at full height, a minimal mode toolbar (`ModeToolbar.tsx`, listing only the modes
 the package supports), and a side panel with the view controls and the component list. The label
 *Demonstration geometry — not an exact replica* is always visible. Without WebGL
-(`features/explorer/webgl.ts`) the 3D chunk is not downloaded, and the panel and controls stay
-available. Unknown vehicles and invalid packages get a friendly, translated message; malformed ids
+(`features/explorer/webgl.ts`), after a context loss, or in Lite mode, the 3D chunk is not loaded
+and the page shows the fallback described below. Unknown vehicles and invalid packages get a friendly, translated message; malformed ids
 render the 404 page. Tests: `pages/ExplorePage.test.tsx`, `features/explorer/vehiclePackages.test.ts`.
 
 ### Part panel
@@ -310,6 +310,23 @@ closes. Esc closes the panel. On desktop it is a side panel over the viewer, nev
 viewport. On mobile it is a bottom sheet: drag the handle (or press it, or use ↑/↓) to switch between
 half and full height, or drag it down to close. Pure logic: `features/part/partDetails.ts` and
 `features/part/bottomSheet.ts`. Tests: `features/part/*.test.ts(x)`.
+
+### Explorer without WebGL (fallback and Lite mode)
+
+The explorer route renders `features/explorer/ExplorerFallback.tsx` instead of the 3D viewer
+in three cases. The order is decided by `chooseExplorerView` in `features/explorer/renderMode.ts`:
+1. **No WebGL support** (`detectWebGL()` in `features/explorer/webgl.ts`).
+2. **WebGL context lost**: the viewer is unmounted and its resources are disposed. A
+   **Try the 3D view again** button remounts it.
+3. **Lite mode**: a toggle in the side panel, shown only when WebGL is available. The choice
+   is stored in `localStorage` (`initial-auto.liteMode`), and nothing else is persisted.
+
+The fallback contains a status message that explains the reason, the static vector
+illustration of the demonstration vehicle, and every component grouped by system. Selecting
+a component opens the same part panel as in 3D. When the page starts in the fallback (no WebGL
+or Lite mode), three.js is never downloaded.
+Tests: `features/explorer/webgl.test.ts`, `renderMode.test.ts`, `ExplorerFallback.test.tsx`
+(including axe-core) and `pages/ExplorePage.test.tsx`.
 
 ### Vehicle data source (`apps/web/src/data`)
 

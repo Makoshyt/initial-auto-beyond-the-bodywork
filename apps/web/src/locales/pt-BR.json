@@ -210,9 +210,27 @@
       "more_one": "Mais {{count}} problema",
       "more_other": "Mais {{count}} problemas"
     },
-    "noWebgl": {
-      "title": "Vista 3D indisponível",
-      "description": "Este navegador ou dispositivo não oferece WebGL. Você ainda pode navegar pelos componentes e suas informações abaixo."
+    "fallback": {
+      "label": "Explorador sem 3D",
+      "illustrationCaption": "Ilustração estática do veículo demonstrativo. Selecione um componente abaixo para ler o conteúdo educacional.",
+      "unsupported": {
+        "title": "Vista 3D indisponível",
+        "description": "Este navegador ou dispositivo não oferece WebGL. Você ainda pode navegar por todos os componentes e suas informações abaixo."
+      },
+      "contextLost": {
+        "title": "Vista 3D interrompida",
+        "description": "O navegador perdeu o contexto gráfico (WebGL), por isso a vista 3D foi fechada. Você pode continuar navegando pelos componentes abaixo ou tentar a vista 3D novamente.",
+        "retry": "Tentar a vista 3D novamente"
+      },
+      "lite": {
+        "title": "Modo leve",
+        "description": "A vista 3D está desligada. Todos os componentes e suas informações continuam disponíveis abaixo.",
+        "exit": "Voltar para a vista 3D"
+      }
+    },
+    "lite": {
+      "toggle": "Modo leve",
+      "hint": "Ilustração estática e lista de componentes, sem 3D."
     },
     "modes": {
       "label": "Modos de exploração",

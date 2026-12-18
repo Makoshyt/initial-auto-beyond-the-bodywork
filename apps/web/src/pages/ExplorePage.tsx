@@ -10,16 +10,22 @@
  *    in every state (viewer, loading, no WebGL).
  * 4. Unknown vehicles and invalid packages get a friendly message instead of a crash.
  *
- * three.js is reached only through LazyViewer (dynamic import), and only when WebGL
- * is available; without it the page keeps the component list and controls.
+ * three.js is reached only through LazyViewer (dynamic import), and only when the
+ * viewer is chosen (renderMode.ts). The page shows ExplorerFallback (static
+ * illustration + every component grouped by system + the same PartPanel) when WebGL is
+ * missing, when the WebGL context is lost, or when the user turns on "Lite mode"
+ * (remembered in localStorage).
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
+import { buttonClasses } from "../components/ui/Button";
 import { ArticulationControls } from "../features/explorer/ArticulationControls";
 import { ComponentList } from "../features/explorer/ComponentList";
+import { ExplorerFallback } from "../features/explorer/ExplorerFallback";
 import { localizeText } from "../features/explorer/localize";
 import { ModeToolbar } from "../features/explorer/ModeToolbar";
+import { chooseExplorerView, readLitePreference, writeLitePreference } from "../features/explorer/renderMode";
 import { useExplorerStore } from "../features/explorer/store";
 import {
   loadVehiclePackage,
@@ -80,16 +86,24 @@ function DemoLabel() {
   );
 }
 
-function NoWebGL() {
+function LiteModeToggle({ lite, onChange }: { lite: boolean; onChange: (lite: boolean) => void }) {
   const { t } = useTranslation();
+  const hintId = useId();
   return (
-    <div
-      role="status"
-      className="flex h-full min-h-[320px] w-full flex-col items-center justify-center gap-2 bg-carbon p-6 text-center"
-      data-testid="explore-no-webgl"
-    >
-      <p className="max-w-sm font-semibold text-editorial">{t("explore.noWebgl.title")}</p>
-      <p className="max-w-sm text-sm text-editorial/80">{t("explore.noWebgl.description")}</p>
+    <div className="mt-3 flex flex-col gap-1">
+      <button
+        type="button"
+        aria-pressed={lite}
+        aria-describedby={hintId}
+        className={buttonClasses("outline", "self-start px-3 py-2")}
+        onClick={() => onChange(!lite)}
+        data-testid="lite-mode-toggle"
+      >
+        {t("explore.lite.toggle")}
+      </button>
+      <p id={hintId} className="text-xs text-muted">
+        {t("explore.lite.hint")}
+      </p>
     </div>
   );
 }
@@ -99,6 +113,16 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
   const language = i18n.resolvedLanguage ?? i18n.language;
   const { manifest, capabilities, assetPath, vehicleId } = result;
   const [webgl] = useState(() => detectWebGL());
+  const [contextLost, setContextLost] = useState(false);
+  const [lite, setLiteState] = useState(() => readLitePreference());
+  const view = chooseExplorerView({ webgl, contextLost, lite });
+  const onContextLost = useCallback(() => setContextLost(true), []);
+  const retry3D = useCallback(() => setContextLost(false), []);
+  const setLite = useCallback((next: boolean) => {
+    writeLitePreference(next);
+    setLiteState(next);
+  }, []);
+  const exitLite = useCallback(() => setLite(false), [setLite]);
   const setMode = useExplorerStore((s) => s.setMode);
   const reset = useExplorerStore((s) => s.reset);
 
@@ -122,24 +146,40 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
       <title>{`${title} · ${t("app.titleSuffix")}`}</title>
       <div className="relative flex min-h-[60vh] flex-1 flex-col bg-carbon lg:min-h-0">
         <DemoLabel />
-        <div className="relative flex-1">
-          {webgl ? (
-            <LazyViewer
-              assetPath={assetPath}
-              cameras={manifest.cameras}
+        {view.kind === "viewer" ? (
+          <>
+            <div className="relative flex-1">
+              <LazyViewer
+                assetPath={assetPath}
+                cameras={manifest.cameras}
+                systems={manifest.systems}
+                components={manifest.components}
+                showDemoLabel={false}
+                onContextLost={onContextLost}
+                className="absolute inset-0"
+              />
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
+              <ModeToolbar modes={capabilities.modes} className="pointer-events-auto" />
+            </div>
+          </>
+        ) : (
+          <div className="relative flex-1 lg:overflow-y-auto">
+            <ExplorerFallback
+              reason={view.reason}
               systems={manifest.systems}
               components={manifest.components}
-              showDemoLabel={false}
-              className="absolute inset-0"
+              onRetry={retry3D}
+              onExitLite={exitLite}
             />
-          ) : (
-            <NoWebGL />
-          )}
-        </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
-          <ModeToolbar modes={capabilities.modes} className="pointer-events-auto" />
-        </div>
-        <PartPanel systems={manifest.systems} components={manifest.components} references={manifest.references} />
+          </div>
+        )}
+        <PartPanel
+          systems={manifest.systems}
+          components={manifest.components}
+          references={manifest.references}
+          allSelectable={view.kind === "fallback"}
+        />
       </div>
       <aside
         aria-label={t("explore.panelLabel")}
@@ -154,9 +194,11 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
           <Link to={`/garage/${encodeURIComponent(vehicleId)}`} className="mt-2 inline-block text-sm text-accent underline">
             {t("explore.back")}
           </Link>
+          {webgl ? <LiteModeToggle lite={lite} onChange={setLite} /> : null}
         </header>
         <ArticulationControls systems={manifest.systems} components={manifest.components} />
-        <ComponentList systems={manifest.systems} components={manifest.components} />
+        {/* In the fallback the component list lives in ExplorerFallback (one list only). */}
+        {view.kind === "viewer" ? <ComponentList systems={manifest.systems} components={manifest.components} /> : null}
       </aside>
     </section>
   );

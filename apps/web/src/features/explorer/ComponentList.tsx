@@ -22,6 +22,13 @@ export interface ComponentListProps {
   systems: ReadonlyArray<ListSystem>;
   components: ReadonlyArray<ListComponent>;
   className?: string | undefined;
+  /**
+   * List every declared component, not only the ones declaring `select` (used by the
+   * non-WebGL fallback so all the educational content stays reachable).
+   */
+  includeAll?: boolean | undefined;
+  /** Show the isolate toggles (default true; meaningless without the 3D view). */
+  showIsolation?: boolean | undefined;
 }
 
 interface Group {
@@ -33,7 +40,13 @@ interface Group {
 const ITEM =
   "flex min-h-11 w-full items-center rounded-sm border px-3 py-2 text-left text-sm transition-colors";
 
-export function ComponentList({ systems, components, className }: ComponentListProps) {
+export function ComponentList({
+  systems,
+  components,
+  className,
+  includeAll = false,
+  showIsolation = true,
+}: ComponentListProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const headingId = useId();
@@ -55,16 +68,16 @@ export function ComponentList({ systems, components, className }: ComponentListP
       }
     }
     for (const component of components) {
-      if (!selectable.has(component.id) || seen.has(component.id)) continue;
+      if ((!includeAll && !selectable.has(component.id)) || seen.has(component.id)) continue;
       seen.add(component.id);
       bySystem.get(component.system)?.items.push({
         id: component.id,
         name: localizeText(component.name, language) || component.id,
-        isolatable: isolatable.has(component.id),
+        isolatable: showIsolation && isolatable.has(component.id),
       });
     }
     return [...bySystem.values()].filter((group) => group.items.length > 0);
-  }, [systems, components, language]);
+  }, [systems, components, language, includeAll, showIsolation]);
 
   const names = useMemo(() => new Map(groups.flatMap((g) => g.items.map((i) => [i.id, i.name] as const))), [groups]);
   const selectedName = selectedId ? names.get(selectedId) : undefined;
@@ -98,7 +111,7 @@ export function ComponentList({ systems, components, className }: ComponentListP
         >
           {t("explore.parts.clearSelection")}
         </button>
-        {isolatedIds.length > 0 ? (
+        {showIsolation && isolatedIds.length > 0 ? (
           <button type="button" className={buttonClasses("outline", "px-3 py-2")} onClick={clearIsolation}>
             {t("explore.parts.showAll")}
           </button>

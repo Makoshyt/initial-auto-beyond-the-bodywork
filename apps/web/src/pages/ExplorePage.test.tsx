@@ -4,10 +4,12 @@
  */
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import manifest from "../../../../packages/ivf-examples/ae86-demo/vehicle.ivf.json";
 import { getCapabilities } from "../features/explorer/capabilities";
+import { LITE_MODE_STORAGE_KEY } from "../features/explorer/renderMode";
 import { EXPLORER_MODES, useExplorerStore } from "../features/explorer/store";
 import { i18n } from "../i18n/index.js";
 import { routes } from "../routes.js";
@@ -58,6 +60,7 @@ async function renderExplorer() {
 beforeEach(() => {
   state.webgl = true;
   state.viewerProps.length = 0;
+  window.localStorage.clear();
   useExplorerStore.getState().reset();
 });
 
@@ -193,6 +196,95 @@ describe("ExplorePage without WebGL", () => {
     expect(screen.getByRole("dialog", { name: crank.name.en })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByTestId("part-panel")).toBeNull();
+  });
+
+  it("shows the static illustration and every component grouped by system, without a Lite toggle", async () => {
+    state.webgl = false;
+    await renderExplorer();
+    const fallback = screen.getByTestId("explorer-fallback");
+    expect(fallback).toHaveAttribute("data-reason", "unsupported");
+    expect(within(fallback).getByRole("img", { name: "Side silhouette of the demonstration vehicle" })).toBeInTheDocument();
+    expect(screen.getAllByTestId("component-list")).toHaveLength(1);
+    for (const component of manifest.components) {
+      expect(within(fallback).getByRole("button", { name: component.name.en, pressed: false })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("toolbar")).toBeNull();
+    expect(screen.queryByTestId("lite-mode-toggle")).toBeNull();
+  });
+
+  it.each(["en", "pt-BR"])("has no serious or critical axe violations (%s)", async (language) => {
+    state.webgl = false;
+    await act(async () => {
+      await i18n.changeLanguage(language);
+    });
+    renderAt("/explore/ae86-demo");
+    await screen.findByTestId("explorer-fallback");
+    const run = async () => {
+      const results = await axe.run(document.body, {
+        resultTypes: ["violations"],
+        rules: { "color-contrast": { enabled: false } },
+      });
+      return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+    };
+    expect(await run()).toEqual([]);
+    act(() => useExplorerStore.getState().select("engine-block"));
+    expect(screen.getByTestId("part-panel")).toBeInTheDocument();
+    expect(await run()).toEqual([]);
+  });
+});
+
+describe("ExplorePage Lite mode and context loss", () => {
+  it("switches to the fallback in Lite mode, remembers it, and goes back to 3D", async () => {
+    const user = userEvent.setup();
+    await renderExplorer();
+    const toggle = screen.getByRole("button", { name: "Lite mode" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByTestId("viewer")).toBeNull();
+    expect(screen.getByTestId("explorer-fallback")).toHaveAttribute("data-reason", "lite");
+    expect(window.localStorage.getItem(LITE_MODE_STORAGE_KEY)).toBe("1");
+
+    await user.click(screen.getByRole("button", { name: "Back to the 3D view" }));
+    expect(screen.getByTestId("viewer")).toBeInTheDocument();
+    expect(screen.queryByTestId("explorer-fallback")).toBeNull();
+    expect(window.localStorage.getItem(LITE_MODE_STORAGE_KEY)).toBeNull();
+  });
+
+  it("starts in Lite mode when the preference is stored, without loading the viewer", async () => {
+    window.localStorage.setItem(LITE_MODE_STORAGE_KEY, "1");
+    await renderExplorer();
+    expect(state.viewerProps).toHaveLength(0);
+    expect(screen.getByTestId("explorer-fallback")).toHaveAttribute("data-reason", "lite");
+    expect(screen.getByRole("button", { name: "Lite mode" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the selection and the panel when switching to Lite mode", async () => {
+    const user = userEvent.setup();
+    await renderExplorer();
+    act(() => useExplorerStore.getState().select("crankshaft"));
+    await user.click(screen.getByRole("button", { name: "Lite mode" }));
+    const crank = manifest.components.find((c) => c.id === "crankshaft")!;
+    expect(screen.getByRole("dialog", { name: crank.name.en })).toBeInTheDocument();
+  });
+
+  it("falls back when the WebGL context is lost and can retry the 3D view", async () => {
+    const user = userEvent.setup();
+    await renderExplorer();
+    const props = state.viewerProps[state.viewerProps.length - 1];
+    expect(typeof props.onContextLost).toBe("function");
+
+    act(() => props.onContextLost());
+    expect(screen.queryByTestId("viewer")).toBeNull();
+    const fallback = screen.getByTestId("explorer-fallback");
+    expect(fallback).toHaveAttribute("data-reason", "context-lost");
+    expect(within(fallback).getByRole("status")).toHaveTextContent("3D view interrupted");
+    expect(window.localStorage.getItem(LITE_MODE_STORAGE_KEY)).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Try the 3D view again" }));
+    expect(screen.getByTestId("viewer")).toBeInTheDocument();
+    expect(screen.queryByTestId("explorer-fallback")).toBeNull();
   });
 });
 

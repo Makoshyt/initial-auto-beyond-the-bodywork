@@ -40,6 +40,11 @@ import { buildPartDetails, type PartSource } from "./partDetails";
 
 export interface PartPanelProps extends PartSource {
   className?: string | undefined;
+  /**
+   * Treat every declared component as selectable from a relation link (non-WebGL
+   * fallback, whose list shows all components). Default: only those declaring `select`.
+   */
+  allSelectable?: boolean | undefined;
 }
 
 /**
@@ -87,14 +92,17 @@ function viewportHeight(): number {
   return typeof window === "undefined" ? 0 : window.innerHeight;
 }
 
-export function PartPanel({ systems, components, references, className }: PartPanelProps) {
+export function PartPanel({ systems, components, references, className, allSelectable = false }: PartPanelProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const titleId = useId();
   const selectedId = useExplorerStore((s) => s.selectedId);
   const select = useExplorerStore((s) => s.select);
 
-  const selectableIds = useMemo(() => getCapabilities({ systems, components }).selectableIds, [systems, components]);
+  const selectableIds = useMemo(
+    () => (allSelectable ? components.map((c) => c.id) : getCapabilities({ systems, components }).selectableIds),
+    [systems, components, allSelectable],
+  );
   const details = useMemo(
     () => buildPartDetails({ systems, components, references }, selectedId, language, selectableIds),
     [systems, components, references, selectedId, language, selectableIds],

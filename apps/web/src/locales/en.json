@@ -210,9 +210,27 @@
       "more_one": "{{count}} more problem",
       "more_other": "{{count}} more problems"
     },
-    "noWebgl": {
-      "title": "3D view unavailable",
-      "description": "This browser or device does not provide WebGL. You can still browse the components and their information below."
+    "fallback": {
+      "label": "Explorer without 3D",
+      "illustrationCaption": "Static illustration of the demonstration vehicle. Select a component below to read its educational content.",
+      "unsupported": {
+        "title": "3D view unavailable",
+        "description": "This browser or device does not provide WebGL. You can still browse every component and its information below."
+      },
+      "contextLost": {
+        "title": "3D view interrupted",
+        "description": "The browser lost the graphics (WebGL) context, so the 3D view was closed. You can keep browsing the components below or try the 3D view again.",
+        "retry": "Try the 3D view again"
+      },
+      "lite": {
+        "title": "Lite mode",
+        "description": "The 3D view is turned off. Every component and its information stays available below.",
+        "exit": "Back to the 3D view"
+      }
+    },
+    "lite": {
+      "toggle": "Lite mode",
+      "hint": "Static illustration and component list, without 3D."
     },
     "modes": {
       "label": "Exploration modes",
