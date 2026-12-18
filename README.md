@@ -265,6 +265,19 @@ for about 0.6 s, or instantly under `prefers-reduced-motion`.
 "Restore" resets the explorer to its initial state. Tests: `articulation.test.ts`,
 `ArticulationControls.test.tsx`, `viewer/articulator.test.ts`.
 
+### Resource disposal and WebGL context loss
+
+`viewer/dispose.ts` exports `disposeObject3D(root)`, which walks an object tree and disposes
+every geometry, material and texture exactly once. Textures are found in material maps, in
+`ShaderMaterial` uniforms and in a scene's `background`/`environment`. When the viewer unmounts,
+`SceneResourceDisposer` snapshots the whole R3F scene (floor, environment map, model) and
+releases it. Disposal is deferred and cancelled on StrictMode's simulated remount.
+`viewer/contextLoss.ts` listens for `webglcontextlost` and `webglcontextrestored`. On loss, the
+viewer shows an alert with a **Reload viewer** button, which remounts the canvas with a fresh
+renderer. If the browser restores the context, the alert disappears and the scene redraws.
+Tests: `viewer/dispose.test.ts`, `viewer/contextLoss.test.ts`, `viewer/Scene.test.tsx`,
+`viewer/Viewer.test.tsx`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

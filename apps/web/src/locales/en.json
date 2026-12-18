@@ -101,7 +101,12 @@
     "viewer": {
       "label": "3D viewer",
       "canvas": "Interactive 3D view of the demonstration vehicle. Drag to rotate, scroll or pinch to zoom.",
-      "loading": "Loading the 3D viewer…"
+      "loading": "Loading the 3D viewer…",
+      "contextLost": {
+        "title": "The 3D view stopped responding.",
+        "description": "The browser lost the graphics (WebGL) context. It may come back on its own, or you can reload the viewer.",
+        "reload": "Reload viewer"
+      }
     },
     "parts": {
       "title": "Components",

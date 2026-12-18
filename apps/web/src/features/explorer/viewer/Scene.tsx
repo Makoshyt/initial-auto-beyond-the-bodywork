@@ -9,7 +9,7 @@
  */
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Camera, PerspectiveCamera } from "three";
 import { palette } from "../../../design/tokens";
 import { type ArticulatedPart, OPENING_RATE_PER_SECOND, stepOpenings } from "../articulation";
@@ -23,6 +23,8 @@ import {
   orbitLimits,
   presetPose,
 } from "./camera";
+import { watchContextLoss } from "./contextLoss";
+import { collectObject3DResources, disposeResources } from "./dispose";
 import { createViewerModel, type ViewerModel } from "./models";
 
 type OrbitControlsHandle = ComponentRef<typeof OrbitControls>;
@@ -297,21 +299,67 @@ export function CameraRig({ preset, reducedMotion }: { preset: CameraPreset; red
   );
 }
 
-/** Reports WebGL context loss (F9 fallback) and stops listening on unmount. */
-export function ContextLossWatcher({ onContextLost }: { onContextLost?: (() => void) | undefined }) {
+/**
+ * Reports WebGL context loss and restoration (F9) and stops listening on unmount.
+ * After a restoration, a frame is requested so the scene is redrawn (frameloop demand).
+ */
+export function ContextLossWatcher({
+  onContextLost,
+  onContextRestored,
+}: {
+  onContextLost?: (() => void) | undefined;
+  onContextRestored?: (() => void) | undefined;
+}) {
   const gl = useThree((s) => s.gl);
-  const callback = useRef(onContextLost);
+  const invalidate = useThree((s) => s.invalidate);
+  const callbacks = useRef({ onContextLost, onContextRestored });
   useEffect(() => {
-    callback.current = onContextLost;
-  }, [onContextLost]);
+    callbacks.current = { onContextLost, onContextRestored };
+  }, [onContextLost, onContextRestored]);
 
-  useEffect(() => {
-    const canvas = gl.domElement;
-    const handle = () => callback.current?.();
-    canvas.addEventListener("webglcontextlost", handle);
-    return () => canvas.removeEventListener("webglcontextlost", handle);
-  }, [gl]);
+  useEffect(
+    () =>
+      watchContextLoss(gl.domElement, {
+        onLost: () => callbacks.current.onContextLost?.(),
+        onRestored: () => {
+          callbacks.current.onContextRestored?.();
+          invalidate();
+        },
+      }),
+    [gl, invalidate],
+  );
 
+  return null;
+}
+
+/**
+ * On unmount, disposes every geometry, material and texture of the whole R3F scene
+ * (floor, environment map, model, highlight variants) and clears the renderer lists.
+ *
+ * - Rendered as the FIRST child of the scene with a layout-effect cleanup: React runs
+ *   it before the sibling objects are detached, so the snapshot sees the full tree.
+ * - Disposal is deferred one task and cancelled if the component mounts again
+ *   (StrictMode's simulated unmount must not release resources still in use).
+ * Model-specific disposers stay in place; dispose() is idempotent in practice.
+ */
+export function SceneResourceDisposer() {
+  const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useLayoutEffect(() => {
+    if (pending.current !== null) {
+      clearTimeout(pending.current);
+      pending.current = null;
+    }
+    return () => {
+      const resources = collectObject3DResources(scene);
+      pending.current = setTimeout(() => {
+        pending.current = null;
+        disposeResources(resources);
+        gl.renderLists?.dispose();
+      }, 0);
+    };
+  }, [scene, gl]);
   return null;
 }
 
@@ -320,15 +368,26 @@ export interface SceneProps {
   preset: CameraPreset;
   reducedMotion: boolean;
   onContextLost?: (() => void) | undefined;
+  onContextRestored?: (() => void) | undefined;
   /** Selection/highlight wiring; without it the model is display-only. */
   selection?: SceneSelection | undefined;
   /** Exploded view and openings; without it the model stays at rest. */
   articulation?: SceneArticulation | undefined;
 }
 
-export default function Scene({ assetPath, preset, reducedMotion, onContextLost, selection, articulation }: SceneProps) {
+export default function Scene({
+  assetPath,
+  preset,
+  reducedMotion,
+  onContextLost,
+  onContextRestored,
+  selection,
+  articulation,
+}: SceneProps) {
   return (
     <>
+      {/* First child on purpose: its unmount cleanup runs before the siblings detach. */}
+      <SceneResourceDisposer />
       <color attach="background" args={[palette.carbon]} />
       <StudioLighting />
       <StudioFloor />
@@ -339,7 +398,7 @@ export default function Scene({ assetPath, preset, reducedMotion, onContextLost,
         reducedMotion={reducedMotion}
       />
       <CameraRig preset={preset} reducedMotion={reducedMotion} />
-      <ContextLossWatcher onContextLost={onContextLost} />
+      <ContextLossWatcher onContextLost={onContextLost} onContextRestored={onContextRestored} />
     </>
   );
 }

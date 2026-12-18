@@ -101,7 +101,12 @@
     "viewer": {
       "label": "Visualizador 3D",
       "canvas": "Vista 3D interativa do veículo de demonstração. Arraste para girar; use a roda do mouse ou o gesto de pinça para dar zoom.",
-      "loading": "Carregando o visualizador 3D…"
+      "loading": "Carregando o visualizador 3D…",
+      "contextLost": {
+        "title": "A vista 3D parou de responder.",
+        "description": "O navegador perdeu o contexto gráfico (WebGL). Ele pode voltar sozinho, ou você pode recarregar o visualizador.",
+        "reload": "Recarregar visualizador"
+      }
     },
     "parts": {
       "title": "Componentes",

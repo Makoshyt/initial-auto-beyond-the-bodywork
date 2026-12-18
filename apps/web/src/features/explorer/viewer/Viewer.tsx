@@ -9,10 +9,12 @@
  *   and `mode` (explorer store by default) with a smooth transition, instant under
  *   `prefers-reduced-motion`.
  * - The demonstration-geometry notice is a DOM overlay, always visible.
+ * - WebGL context loss shows an alert with a "reload viewer" button (remounts the
+ *   Canvas); a browser restoration clears it. Scene resources are disposed on unmount.
  */
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type CapabilitySource, getCapabilities } from "../capabilities";
 import { buildNodeIndex, computeVisuals, type IsolationStyle, type SelectableComponentSource } from "../selection";
@@ -145,6 +147,24 @@ export default function Viewer({
   }, []);
   const onQualityFallback = useCallback(() => setDpr(dprForFactor(0, deviceDpr())), []);
 
+  // WebGL context loss: show a message; it clears itself if the browser restores the
+  // context, and "reload" remounts the Canvas (new renderer/context, scene disposed).
+  const [contextLost, setContextLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const onContextLostCallback = useRef(onContextLost);
+  useEffect(() => {
+    onContextLostCallback.current = onContextLost;
+  }, [onContextLost]);
+  const handleContextLost = useCallback(() => {
+    setContextLost(true);
+    onContextLostCallback.current?.();
+  }, []);
+  const handleContextRestored = useCallback(() => setContextLost(false), []);
+  const reloadViewer = useCallback(() => {
+    setContextLost(false);
+    setCanvasKey((key) => key + 1);
+  }, []);
+
   return (
     <div
       role="region"
@@ -155,6 +175,7 @@ export default function Viewer({
       data-testid="explorer-viewer"
     >
       <Canvas
+        key={canvasKey}
         frameloop="demand"
         dpr={dpr}
         camera={initialCamera}
@@ -170,11 +191,29 @@ export default function Viewer({
           assetPath={assetPath}
           preset={preset}
           reducedMotion={reduced}
-          onContextLost={onContextLost}
+          onContextLost={handleContextLost}
+          onContextRestored={handleContextRestored}
           selection={selection}
           articulation={articulation}
         />
       </Canvas>
+      {contextLost ? (
+        <div
+          role="alert"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-carbon/90 p-6 text-center"
+          data-testid="context-lost"
+        >
+          <p className="max-w-sm font-semibold text-editorial">{t("explore.viewer.contextLost.title")}</p>
+          <p className="max-w-sm text-sm text-editorial/80">{t("explore.viewer.contextLost.description")}</p>
+          <button
+            type="button"
+            onClick={reloadViewer}
+            className="rounded-sm border border-hairline px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] text-editorial hover:border-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            {t("explore.viewer.contextLost.reload")}
+          </button>
+        </div>
+      ) : null}
       <p
         role="note"
         className="pointer-events-none absolute left-3 top-3 rounded-sm border border-hairline bg-carbon/80 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-editorial"

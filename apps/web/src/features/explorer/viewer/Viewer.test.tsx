@@ -19,6 +19,7 @@ const captured = vi.hoisted(() => ({
   canvas: [] as any[],
   scene: [] as any[],
   monitor: [] as any[],
+  canvasMounts: 0,
 }));
 
 vi.mock("@react-three/fiber", async () => {
@@ -26,6 +27,9 @@ vi.mock("@react-three/fiber", async () => {
   return {
     Canvas: (props: any) => {
       captured.canvas.push(props);
+      React.useEffect(() => {
+        captured.canvasMounts += 1;
+      }, []);
       return React.createElement(
         "div",
         { "data-testid": "r3f-canvas", "aria-label": props["aria-label"] },
@@ -68,6 +72,7 @@ beforeEach(() => {
   captured.canvas.length = 0;
   captured.scene.length = 0;
   captured.monitor.length = 0;
+  captured.canvasMounts = 0;
   useExplorerStore.getState().reset();
   setDevicePixelRatio(1);
 });
@@ -179,8 +184,43 @@ describe("Viewer motion and context loss", () => {
   it("forwards the context-loss callback to the scene", () => {
     const onContextLost = vi.fn();
     render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} onContextLost={onContextLost} />);
-    last(captured.scene).onContextLost();
+    act(() => last(captured.scene).onContextLost());
     expect(onContextLost).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no context-loss message while the context is alive", () => {
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} />);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows a message when the context is lost and clears it on restoration", () => {
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} />);
+    act(() => last(captured.scene).onContextLost());
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("The 3D view stopped responding.");
+    expect(screen.getByRole("button", { name: "Reload viewer" })).toBeInTheDocument();
+    // The demonstration notice stays visible.
+    expect(screen.getByRole("note")).toBeInTheDocument();
+
+    act(() => last(captured.scene).onContextRestored());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("reloads the viewer (remounts the canvas) from the context-loss message", () => {
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} />);
+    expect(captured.canvasMounts).toBe(1);
+    act(() => last(captured.scene).onContextLost());
+    act(() => screen.getByRole("button", { name: "Reload viewer" }).click());
+    expect(captured.canvasMounts).toBe(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("translates the context-loss message to pt-BR", async () => {
+    await i18n.changeLanguage("pt-BR");
+    render(<Viewer assetPath="procedural:ae86-demo" cameras={cameras} />);
+    act(() => last(captured.scene).onContextLost());
+    expect(screen.getByRole("alert")).toHaveTextContent("A vista 3D parou de responder.");
+    expect(screen.getByRole("button", { name: "Recarregar visualizador" })).toBeInTheDocument();
   });
 });
 
