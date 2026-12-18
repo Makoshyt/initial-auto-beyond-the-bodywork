@@ -119,7 +119,78 @@
   },
   "vehicle": {
     "eyebrow": "Veículo",
-    "explore": "Explorar em 3D"
+    "explore": "Explorar em 3D",
+    "exploreHint": "O explorador 3D só é carregado quando você o abre. Sem WebGL, ainda é possível navegar por todos os componentes.",
+    "loading": "Carregando a ficha técnica…",
+    "demonstration": "Geometria demonstrativa — não é réplica exata",
+    "backToGarage": "Voltar para a garagem",
+    "fields": {
+      "manufacturer": "Fabricante",
+      "model": "Modelo",
+      "generation": "Geração",
+      "version": "Versão",
+      "years": "Anos"
+    },
+    "status": {
+      "verified": "Verificado",
+      "unverified": "Não verificado"
+    },
+    "history": {
+      "eyebrow": "01 · História",
+      "title": "História",
+      "statusHint": "Não verificado: este texto ainda não foi revisado por uma pessoa com base nas referências do pacote.",
+      "seeReferences_one": "Aguarda revisão com base em {{count}} referência listada abaixo",
+      "seeReferences_other": "Aguarda revisão com base nas {{count}} referências listadas abaixo",
+      "noReferences": "O pacote não cita referências para este texto.",
+      "empty": "O pacote não inclui uma história."
+    },
+    "specs": {
+      "eyebrow": "02 · Ficha técnica",
+      "title": "Especificações",
+      "description": "Cada valor mostra unidade, fonte e status. Os valores ficam não verificados até que uma revisão humana os confira com a fonte citada.",
+      "empty": "O pacote não declara especificações."
+    },
+    "spec": {
+      "source": "Fonte",
+      "noSource": "Nenhuma fonte citada",
+      "notAvailable": "Não disponível",
+      "statusHint": "Não verificado: este valor ainda não foi conferido por uma pessoa com a fonte citada e pode estar impreciso.",
+      "statusHintNoSource": "Não verificado: nenhuma fonte é citada para este valor, então ele ainda não pode ser verificado."
+    },
+    "references": {
+      "eyebrow": "03 · Fontes",
+      "title": "Referências",
+      "description": "Fontes citadas pelo pacote, numeradas como aparecem ao lado de cada valor.",
+      "listLabel": "Referências numeradas",
+      "number": "Referência {{number}}:",
+      "link": "Abrir fonte",
+      "accessed": "Acessado em {{date}}",
+      "empty": "O pacote não cita referências."
+    },
+    "credits": {
+      "eyebrow": "04 · Créditos",
+      "title": "Créditos e licenças",
+      "description": "Licenças dos recursos 3D e dos textos deste pacote de veículo.",
+      "listLabel": "Recursos e licenças",
+      "license": "Licença",
+      "licenseMissing": "Licença não declarada",
+      "holder": "Titular",
+      "attribution": "Atribuição",
+      "path": "Recurso"
+    },
+    "notFound": {
+      "title": "Veículo não encontrado",
+      "description": "Não há pacote de veículo com o id “{{vehicleId}}” na coleção."
+    },
+    "invalid": {
+      "title": "Não foi possível abrir este pacote de veículo",
+      "description": "O pacote “{{vehicleId}}” não passou na validação IVF, então a ficha técnica não é exibida."
+    },
+    "error": {
+      "title": "Não foi possível carregar a ficha técnica",
+      "description": "Algo deu errado ao ler o pacote do veículo. Tente novamente.",
+      "retry": "Tentar novamente"
+    }
   },
   "explore": {
     "eyebrow": "Explorador",

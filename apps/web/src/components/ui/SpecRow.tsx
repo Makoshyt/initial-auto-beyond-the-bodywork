@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { StatusBadge, type VerificationStatus } from "./StatusBadge.js";
+import { StatusTooltip } from "./StatusTooltip.js";
 import { cx } from "./cx.js";
 
 export interface SpecSource {
@@ -35,6 +36,11 @@ export interface SpecRowProps {
   /** BCP 47 locale for number formatting (default "en"). */
   locale?: string;
   labels?: Partial<SpecRowLabels>;
+  /**
+   * Explanation of the "unverified" status. When given, an unverified badge becomes a
+   * focusable trigger with an accessible tooltip (StatusTooltip).
+   */
+  statusHint?: string;
 }
 
 /**
@@ -74,7 +80,7 @@ export function SpecList({ children, className }: { children: ReactNode; classNa
 }
 
 /** One technical specification: label, value with unit, verification status and source. Use inside SpecList. */
-export function SpecRow({ label, value, unit, status, source, locale = "en", labels }: SpecRowProps) {
+export function SpecRow({ label, value, unit, status, source, locale = "en", labels, statusHint }: SpecRowProps) {
   const text = { ...DEFAULT_SPEC_ROW_LABELS, ...labels };
   const shownStatus = effectiveStatus(status, source);
   const href = safeExternalHref(source?.href);
@@ -96,7 +102,11 @@ export function SpecRow({ label, value, unit, status, source, locale = "en", lab
               {unit ? <span className="text-muted">{" "}{unit}</span> : null}
             </span>
           )}
-          <StatusBadge status={shownStatus} label={shownStatus === "verified" ? text.verified : text.unverified} />
+          {shownStatus === "unverified" && statusHint ? (
+            <StatusTooltip status={shownStatus} label={text.unverified} hint={statusHint} />
+          ) : (
+            <StatusBadge status={shownStatus} label={shownStatus === "verified" ? text.verified : text.unverified} />
+          )}
         </span>
         <span className="type-data text-muted">
           {source ? (

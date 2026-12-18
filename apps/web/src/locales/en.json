@@ -119,7 +119,78 @@
   },
   "vehicle": {
     "eyebrow": "Vehicle",
-    "explore": "Explore in 3D"
+    "explore": "Explore in 3D",
+    "exploreHint": "The 3D explorer loads only when you open it. Without WebGL you can still browse every component.",
+    "loading": "Loading the technical sheet…",
+    "demonstration": "Demonstration geometry — not an exact replica",
+    "backToGarage": "Back to the garage",
+    "fields": {
+      "manufacturer": "Manufacturer",
+      "model": "Model",
+      "generation": "Generation",
+      "version": "Version",
+      "years": "Years"
+    },
+    "status": {
+      "verified": "Verified",
+      "unverified": "Not verified"
+    },
+    "history": {
+      "eyebrow": "01 · History",
+      "title": "History",
+      "statusHint": "Not verified: this text has not yet been reviewed by a person against the references of the package.",
+      "seeReferences_one": "Pending review against {{count}} reference listed below",
+      "seeReferences_other": "Pending review against the {{count}} references listed below",
+      "noReferences": "The package cites no references for this text.",
+      "empty": "The package does not include a history."
+    },
+    "specs": {
+      "eyebrow": "02 · Technical sheet",
+      "title": "Specifications",
+      "description": "Every value shows its unit, its source and its status. Values stay unverified until a human review checks them against the cited source.",
+      "empty": "The package declares no specifications."
+    },
+    "spec": {
+      "source": "Source",
+      "noSource": "No source cited",
+      "notAvailable": "Not available",
+      "statusHint": "Not verified: this value has not yet been checked by a person against the cited source, so it may be inaccurate.",
+      "statusHintNoSource": "Not verified: no source is cited for this value, so it cannot be verified yet."
+    },
+    "references": {
+      "eyebrow": "03 · Sources",
+      "title": "References",
+      "description": "Sources cited by the package, numbered as they appear next to each value.",
+      "listLabel": "Numbered references",
+      "number": "Reference {{number}}:",
+      "link": "Open source",
+      "accessed": "Accessed {{date}}",
+      "empty": "The package cites no references."
+    },
+    "credits": {
+      "eyebrow": "04 · Credits",
+      "title": "Credits and licenses",
+      "description": "Licenses of the 3D assets and texts of this vehicle package.",
+      "listLabel": "Assets and licenses",
+      "license": "License",
+      "licenseMissing": "License not declared",
+      "holder": "Holder",
+      "attribution": "Attribution",
+      "path": "Asset"
+    },
+    "notFound": {
+      "title": "Vehicle not found",
+      "description": "There is no vehicle package with the id “{{vehicleId}}” in the collection."
+    },
+    "invalid": {
+      "title": "This vehicle package could not be opened",
+      "description": "The package “{{vehicleId}}” did not pass IVF validation, so its technical sheet is not shown."
+    },
+    "error": {
+      "title": "The technical sheet could not be loaded",
+      "description": "Something went wrong while reading the vehicle package. Please try again.",
+      "retry": "Try again"
+    }
   },
   "explore": {
     "eyebrow": "Explorer",

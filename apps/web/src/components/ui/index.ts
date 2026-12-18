@@ -22,5 +22,7 @@ export {
   safeExternalHref,
 } from "./SpecRow.js";
 export type { SpecRowLabels, SpecRowProps, SpecSource } from "./SpecRow.js";
+export { StatusTooltip } from "./StatusTooltip.js";
+export type { StatusTooltipProps } from "./StatusTooltip.js";
 export { SectionHeading } from "./SectionHeading.js";
 export type { SectionHeadingLevel, SectionHeadingProps } from "./SectionHeading.js";

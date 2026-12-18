@@ -15,7 +15,7 @@ describe("app routes", () => {
   it.each([
     ["/", "Beyond the Bodywork"],
     ["/garage", "Garage"],
-    ["/garage/ae86-demo", "ae86-demo"],
+    ["/garage/ae86-demo", "Toyota AE86 Sprinter Trueno 4A-GE (demonstration)"],
     ["/explore/ae86-demo", "Explore ae86-demo"],
     ["/about", "About"],
   ])("renders %s lazily", async (path, heading) => {

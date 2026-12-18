@@ -324,6 +324,25 @@ as *Not declared*. Loading, empty and error states are handled, and the error st
 *Try again* button. Tests: `pages/GaragePage.test.tsx` (includes axe-core checks in en and pt-BR)
 and `features/garage/garageIndex.test.ts`.
 
+### Vehicle page and technical sheet (`/garage/:vehicleId`)
+
+The vehicle page shows the localized name, a visible demonstration notice and the identity fields
+(manufacturer, model, generation, version, years). It then has four sections:
+
+- **History:** always flagged *Not verified*, because IVF 0.1 has no source field for it. It links
+  to the reference list.
+- **Specifications:** shown as `SpecRow` items with value, unit, numbered source (`[n] title`) and
+  status badge. Unverified badges are buttons with an accessible tooltip (`StatusTooltip`) that
+  explains the status. A value is never shown as verified without a cited source.
+- **References:** numbered in manifest order.
+- **Credits and licenses:** one entry per asset, with SPDX license, holder, attribution and path.
+
+An *Explore in 3D* call to action opens `/explore/:vehicleId`. Unknown vehicles, invalid packages,
+loading and repository errors each have their own state. The view model is built by a pure
+function (`features/vehicle/technicalSheet.ts`). Tests: `pages/VehiclePage.test.tsx` (includes
+axe-core checks in en and pt-BR and with the tooltip open) and
+`features/vehicle/technicalSheet.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
