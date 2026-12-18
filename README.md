@@ -313,6 +313,17 @@ never filled in. Components get the repository from `useVehicleRepository()`
 with `VehicleRepositoryProvider` without changing them. Tests: `data/staticIvfRepository.test.ts`,
 `data/VehicleRepositoryContext.test.tsx`.
 
+### Virtual garage (`/garage`)
+
+The garage is an editorial, numbered index, not a grid of marketplace cards. Each row shows the
+localized vehicle name, which links to `/garage/:vehicleId`, plus manufacturer, generation, engine
+(declared value with its verification status) and production years. A demonstration notice
+appears when the package's geometry is flagged as demonstrative. Only vehicles with a valid IVF
+package are listed, so roadmap vehicles never appear. A field the package does not declare is shown
+as *Not declared*. Loading, empty and error states are handled, and the error state has a
+*Try again* button. Tests: `pages/GaragePage.test.tsx` (includes axe-core checks in en and pt-BR)
+and `features/garage/garageIndex.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).

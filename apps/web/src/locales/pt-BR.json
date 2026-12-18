@@ -87,7 +87,35 @@
   },
   "garage": {
     "title": "Garagem",
-    "description": "A coleção lista apenas veículos com pacote IVF validado."
+    "description": "A coleção lista apenas veículos com pacote IVF validado.",
+    "eyebrow": "Coleção",
+    "listLabel": "Veículos disponíveis",
+    "loading": "Carregando a coleção…",
+    "count_one": "{{count}} veículo disponível",
+    "count_other": "{{count}} veículos disponíveis",
+    "demonstration": "Geometria demonstrativa — não é réplica exata",
+    "notDeclared": "Não declarado",
+    "yearsRange": "{{start}}–{{end}}",
+    "yearsOngoing": "{{start}}–atual",
+    "fields": {
+      "manufacturer": "Fabricante",
+      "generation": "Geração",
+      "engine": "Motor",
+      "years": "Anos"
+    },
+    "status": {
+      "verified": "Verificado",
+      "unverified": "Não verificado"
+    },
+    "empty": {
+      "title": "A garagem está vazia",
+      "description": "Nenhum pacote de veículo passou na validação IVF até agora. Novos veículos chegam por pull requests."
+    },
+    "error": {
+      "title": "Não foi possível carregar a coleção",
+      "description": "Algo deu errado ao ler os pacotes de veículos. Tente novamente.",
+      "retry": "Tentar novamente"
+    }
   },
   "vehicle": {
     "eyebrow": "Veículo",
