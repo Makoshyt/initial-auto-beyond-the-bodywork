@@ -53,6 +53,12 @@ export interface ViewerProps {
   reducedMotion?: boolean | undefined;
   /** Called when the WebGL context is lost (the page can switch to the fallback). */
   onContextLost?: (() => void) | undefined;
+  /**
+   * Renders the demonstration-geometry overlay (default true). A page that keeps its
+   * own always-visible label around the viewer (ExplorePage) turns it off to avoid
+   * announcing the notice twice.
+   */
+  showDemoLabel?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -67,6 +73,7 @@ export default function Viewer({
   mode,
   reducedMotion,
   onContextLost,
+  showDemoLabel = true,
   className,
   systems,
   components,
@@ -214,13 +221,15 @@ export default function Viewer({
           </button>
         </div>
       ) : null}
-      <p
-        role="note"
-        className="pointer-events-none absolute left-3 top-3 rounded-sm border border-hairline bg-carbon/80 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-editorial"
-        data-testid="demo-geometry-label"
-      >
-        {t("explore.demoNotice")}
-      </p>
+      {showDemoLabel ? (
+        <p
+          role="note"
+          className="pointer-events-none absolute left-3 top-3 rounded-sm border border-hairline bg-carbon/80 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-editorial"
+          data-testid="demo-geometry-label"
+        >
+          {t("explore.demoNotice")}
+        </p>
+      ) : null}
     </div>
   );
 }

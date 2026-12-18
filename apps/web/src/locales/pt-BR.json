@@ -98,6 +98,32 @@
     "title": "Explorar {{vehicleId}}",
     "demoNotice": "Geometria demonstrativa — não é uma réplica exata.",
     "back": "Voltar para a ficha técnica",
+    "backToGarage": "Voltar para a garagem",
+    "panelLabel": "Controles do explorador",
+    "notFound": {
+      "title": "Veículo não encontrado",
+      "description": "Não há pacote de veículo com o id “{{vehicleId}}” na coleção."
+    },
+    "invalid": {
+      "title": "Não foi possível abrir este pacote de veículo",
+      "description": "O pacote “{{vehicleId}}” não passou na validação IVF, por isso o explorador não vai carregá-lo.",
+      "details": "Detalhes técnicos",
+      "more_one": "Mais {{count}} problema",
+      "more_other": "Mais {{count}} problemas"
+    },
+    "noWebgl": {
+      "title": "Vista 3D indisponível",
+      "description": "Este navegador ou dispositivo não oferece WebGL. Você ainda pode navegar pelos componentes e suas informações abaixo."
+    },
+    "modes": {
+      "label": "Modos de exploração",
+      "exterior": "Exterior",
+      "engine": "Motor",
+      "exploded": "Vista explodida",
+      "transmission": "Transmissão",
+      "suspension": "Suspensão",
+      "brakes": "Freios"
+    },
     "viewer": {
       "label": "Visualizador 3D",
       "canvas": "Vista 3D interativa do veículo de demonstração. Arraste para girar; use a roda do mouse ou o gesto de pinça para dar zoom.",

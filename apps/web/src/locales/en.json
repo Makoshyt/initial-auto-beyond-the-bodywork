@@ -98,6 +98,32 @@
     "title": "Explore {{vehicleId}}",
     "demoNotice": "Demonstration geometry — not an exact replica.",
     "back": "Back to the technical sheet",
+    "backToGarage": "Back to the garage",
+    "panelLabel": "Explorer controls",
+    "notFound": {
+      "title": "Vehicle not found",
+      "description": "There is no vehicle package with the id “{{vehicleId}}” in the collection."
+    },
+    "invalid": {
+      "title": "This vehicle package could not be opened",
+      "description": "The package “{{vehicleId}}” did not pass IVF validation, so the explorer will not load it.",
+      "details": "Technical details",
+      "more_one": "{{count}} more problem",
+      "more_other": "{{count}} more problems"
+    },
+    "noWebgl": {
+      "title": "3D view unavailable",
+      "description": "This browser or device does not provide WebGL. You can still browse the components and their information below."
+    },
+    "modes": {
+      "label": "Exploration modes",
+      "exterior": "Exterior",
+      "engine": "Engine",
+      "exploded": "Exploded view",
+      "transmission": "Transmission",
+      "suspension": "Suspension",
+      "brakes": "Brakes"
+    },
     "viewer": {
       "label": "3D viewer",
       "canvas": "Interactive 3D view of the demonstration vehicle. Drag to rotate, scroll or pinch to zoom.",

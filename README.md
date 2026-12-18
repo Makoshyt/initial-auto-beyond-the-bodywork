@@ -278,6 +278,18 @@ renderer. If the browser restores the context, the alert disappears and the scen
 Tests: `viewer/dispose.test.ts`, `viewer/contextLoss.test.ts`, `viewer/Scene.test.tsx`,
 `viewer/Viewer.test.tsx`.
 
+### Explorer page (`/explore/:vehicleId`)
+
+`pages/ExplorePage.tsx` loads the vehicle package through `features/explorer/vehiclePackages.ts`.
+At this stage the registry holds the bundled `ae86-demo` example. Every manifest is validated with
+the IVF validator (JSON Schema + semantic checks), and its id must match the URL. The page then
+shows the viewer at full height, a minimal mode toolbar (`ModeToolbar.tsx`, listing only the modes
+the package supports), and a side panel with the view controls and the component list. The label
+*Demonstration geometry — not an exact replica* is always visible. Without WebGL
+(`features/explorer/webgl.ts`) the 3D chunk is not downloaded, and the panel and controls stay
+available. Unknown vehicles and invalid packages get a friendly, translated message; malformed ids
+render the 404 page. Tests: `pages/ExplorePage.test.tsx`, `features/explorer/vehiclePackages.test.ts`.
+
 ## License
 
 Code: [MIT](LICENSE). 3D assets and data carry their own licenses (documented per package).
