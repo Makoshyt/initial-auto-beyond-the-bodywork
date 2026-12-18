@@ -119,6 +119,14 @@ as first focusable element, axe-core with no serious/critical violations (en and
 token contrast (≥ 4.5:1 for normal text) computed in code. axe's `color-contrast` rule is disabled
 in jsdom (no layout), so contrast is checked on the tokens instead.
 
+Explorer acceptance tests (no browser, no WebGL) live in
+`apps/web/src/features/explorer/explorer.unit.test.ts` and
+`apps/web/src/pages/ExploreRoute.canvas.test.tsx`. They check that store `reset` restores every
+field, the exploded position (base at 0, base + offset at 1), that Brakes is hidden without brake
+components, and that `disposeObject3D` disposes every resource of real Three.js objects. They also
+check that the procedural model contains every manifest `nodeName`, and that the route shows an
+error for an unknown id (React Three Fiber `Canvas` mocked).
+
 Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 
