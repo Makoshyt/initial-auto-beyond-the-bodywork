@@ -251,6 +251,40 @@
       "openHood": "Abrir capô",
       "openDoors": "Abrir portas",
       "restore": "Restaurar"
+    },
+    "panel": {
+      "close": "Fechar painel da peça",
+      "expand": "Expandir painel da peça",
+      "collapse": "Recolher painel da peça",
+      "dragHint": "Arraste para redimensionar; arraste para baixo para fechar",
+      "function": "Função",
+      "description": "Descrição",
+      "source": "Fonte",
+      "noSource": "Nenhuma fonte citada",
+      "relations": "Relações mecânicas",
+      "noRelations": "O pacote não declara relações para esta peça.",
+      "selectRelated": "Selecionar peça relacionada: {{name}}",
+      "symptoms": "Possíveis sintomas de falha",
+      "noSymptoms": "O pacote não declara sintomas de falha para esta peça.",
+      "symptomsDisclaimer": "Conteúdo educacional, não é diagnóstico nem procedimento de reparo.",
+      "references": "Referências",
+      "escHint": "Pressione Esc para fechar o painel.",
+      "status": {
+        "verified": "Verificado",
+        "unverified": "Não verificado"
+      },
+      "relationTypes": {
+        "drives": "Aciona",
+        "driven-by": "Acionado por",
+        "connects-to": "Conecta-se a",
+        "mounted-on": "Montado em",
+        "contains": "Contém",
+        "part-of": "Parte de",
+        "controls": "Controla",
+        "feeds": "Alimenta",
+        "cools": "Arrefece",
+        "lubricates": "Lubrifica"
+      }
     }
   },
   "about": {

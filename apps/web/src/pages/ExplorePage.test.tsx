@@ -177,6 +177,23 @@ describe("ExplorePage without WebGL", () => {
     expect(screen.getByTestId("component-list")).toBeInTheDocument();
     expect(screen.getByTestId("articulation-controls")).toBeInTheDocument();
   });
+
+  it("opens the part panel from the component list and follows relations", async () => {
+    const user = userEvent.setup();
+    state.webgl = false;
+    await renderExplorer();
+    expect(screen.queryByTestId("part-panel")).toBeNull();
+    const block = manifest.components.find((c) => c.id === "engine-block")!;
+    const crank = manifest.components.find((c) => c.id === "crankshaft")!;
+    await user.click(screen.getByRole("button", { name: block.name.en, pressed: false }));
+    const panel = screen.getByRole("dialog", { name: block.name.en });
+    expect(within(panel).getByText(block.function.en)).toBeInTheDocument();
+    await user.click(within(panel).getByRole("button", { name: `Select related part: ${crank.name.en}` }));
+    expect(useExplorerStore.getState().selectedId).toBe("crankshaft");
+    expect(screen.getByRole("dialog", { name: crank.name.en })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByTestId("part-panel")).toBeNull();
+  });
 });
 
 describe("ExplorePage errors", () => {

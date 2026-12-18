@@ -251,6 +251,40 @@
       "openHood": "Open hood",
       "openDoors": "Open doors",
       "restore": "Restore"
+    },
+    "panel": {
+      "close": "Close part panel",
+      "expand": "Expand part panel",
+      "collapse": "Collapse part panel",
+      "dragHint": "Drag to resize; drag down to close",
+      "function": "Function",
+      "description": "Description",
+      "source": "Source",
+      "noSource": "No source cited",
+      "relations": "Mechanical relations",
+      "noRelations": "The package declares no relations for this part.",
+      "selectRelated": "Select related part: {{name}}",
+      "symptoms": "Possible failure symptoms",
+      "noSymptoms": "The package declares no failure symptoms for this part.",
+      "symptomsDisclaimer": "Educational content, not a diagnosis or a repair procedure.",
+      "references": "References",
+      "escHint": "Press Esc to close the panel.",
+      "status": {
+        "verified": "Verified",
+        "unverified": "Not verified"
+      },
+      "relationTypes": {
+        "drives": "Drives",
+        "driven-by": "Driven by",
+        "connects-to": "Connects to",
+        "mounted-on": "Mounted on",
+        "contains": "Contains",
+        "part-of": "Part of",
+        "controls": "Controls",
+        "feeds": "Feeds",
+        "cools": "Cools",
+        "lubricates": "Lubricates"
+      }
     }
   },
   "about": {

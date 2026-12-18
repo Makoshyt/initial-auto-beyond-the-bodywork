@@ -298,6 +298,19 @@ the package supports), and a side panel with the view controls and the component
 available. Unknown vehicles and invalid packages get a friendly, translated message; malformed ids
 render the 404 page. Tests: `pages/ExplorePage.test.tsx`, `features/explorer/vehiclePackages.test.ts`.
 
+### Part panel
+
+`features/part/PartPanel.tsx` opens when a component is selected (3D view, component list or a
+relation link). It is a non-modal dialog that shows name, function, description, mechanical relations
+and possible failure symptoms. Each item shows its cited reference (`[n] Title`, with the same numbering
+as the technical sheet) and its verification status. Anything without a resolvable source is
+shown as *Not verified*. A relation whose target is selectable is a button that selects the related
+part. Focus moves to the panel title when the panel opens and returns to the previous element when it
+closes. Esc closes the panel. On desktop it is a side panel over the viewer, never wider than 35% of the
+viewport. On mobile it is a bottom sheet: drag the handle (or press it, or use ↑/↓) to switch between
+half and full height, or drag it down to close. Pure logic: `features/part/partDetails.ts` and
+`features/part/bottomSheet.ts`. Tests: `features/part/*.test.ts(x)`.
+
 ### Vehicle data source (`apps/web/src/data`)
 
 Pages read vehicles through the `VehicleRepository` interface (`data/vehicleRepository.ts`):

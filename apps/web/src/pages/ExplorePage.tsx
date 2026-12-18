@@ -28,6 +28,7 @@ import {
 } from "../features/explorer/vehiclePackages";
 import { LazyViewer } from "../features/explorer/viewer/LazyViewer";
 import { detectWebGL } from "../features/explorer/webgl";
+import { PartPanel } from "../features/part/PartPanel";
 import { isValidVehicleId } from "../vehicleId.js";
 import { NotFoundPage } from "./NotFoundPage.js";
 
@@ -138,6 +139,7 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
           <ModeToolbar modes={capabilities.modes} className="pointer-events-auto" />
         </div>
+        <PartPanel systems={manifest.systems} components={manifest.components} references={manifest.references} />
       </div>
       <aside
         aria-label={t("explore.panelLabel")}
