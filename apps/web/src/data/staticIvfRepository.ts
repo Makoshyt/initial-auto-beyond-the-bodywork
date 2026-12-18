@@ -62,10 +62,25 @@ export function resolveIvfPackage(vehicleId: string | undefined, registry: Packa
   return { status: "ok", vehicleId: id, manifest: result.manifest };
 }
 
+/** Receives the id and validation errors of a package that was rejected. */
+export type InvalidPackageLogger = (vehicleId: string, errors: Extract<VehicleLookup, { status: "invalid" }>["errors"]) => void;
+
+/**
+ * Default logger: one console.error per rejected package (paths and messages produced by
+ * the validator only; the manifest content itself is never printed).
+ */
+export const logInvalidPackage: InvalidPackageLogger = (vehicleId, errors) => {
+  const details = errors.map((e) => `${e.path || "/"}: ${e.message}`);
+  console.error(`[INITIAL AUTO] IVF package "${vehicleId}" is invalid and was ignored`, details);
+};
+
 export class StaticIvfRepository implements VehicleRepository {
   private readonly cache = new Map<string, VehicleLookup>();
 
-  constructor(private readonly registry: PackageRegistry = STATIC_IVF_REGISTRY) {}
+  constructor(
+    private readonly registry: PackageRegistry = STATIC_IVF_REGISTRY,
+    private readonly onInvalid: InvalidPackageLogger = logInvalidPackage,
+  ) {}
 
   /** Synchronous lookup, used by the explorer route which renders without a loading state. */
   resolve(vehicleId: string | undefined): VehicleLookup {
@@ -75,6 +90,8 @@ export class StaticIvfRepository implements VehicleRepository {
     const lookup = resolveIvfPackage(id, this.registry);
     // Only known ids are cached, so arbitrary URLs cannot grow the cache.
     if (lookup.status !== "not-found") this.cache.set(id, lookup);
+    // Reported once per package, since the result is cached.
+    if (lookup.status === "invalid") this.onInvalid(id, lookup.errors);
     return lookup;
   }
 

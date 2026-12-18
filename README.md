@@ -127,6 +127,15 @@ components, and that `disposeObject3D` disposes every resource of real Three.js 
 check that the procedural model contains every manifest `nodeName`, and that the route shows an
 error for an unknown id (React Three Fiber `Canvas` mocked).
 
+Garage, technical sheet and fallback acceptance tests live in
+`apps/web/src/pages/garage.acceptance.test.tsx`. They check four things:
+- The garage lists only valid packages. The invalid fixture `pages/__fixtures__/broken-demo.ivf.json` is ignored, and the rejection is logged once with `console.error`.
+- Every unverified spec shows its unit, a numbered source and the "Not verified" badge.
+- The part panel lists the mechanical relations and navigates to the related part.
+- Without WebGL (simulated at the browser API: `getContext` returns `null`), the explorer shows the fallback with every component and the educational panel.
+
+They also run axe-core on `/garage`, `/garage/:id` and the fallback, in English and Portuguese.
+
 Some scripts point to modules delivered in upcoming tasks (API server).
 PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
 

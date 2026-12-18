@@ -1,0 +1,6 @@
+{
+  "ivfVersion": "0.1",
+  "id": "broken-demo",
+  "name": { "en": "Broken demo package (test fixture)" },
+  "components": "not-a-list"
+}
