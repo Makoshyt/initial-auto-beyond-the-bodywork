@@ -11,6 +11,7 @@
   "scripts": {
     "dev:web": "vite",
     "dev:api": "tsx watch apps/api/src/server.ts",
+    "db:migrate": "tsx apps/api/src/db/migrate.ts",
     "build": "tsc -b && vite build",
     "preview:web": "vite preview",
     "test": "vitest run",

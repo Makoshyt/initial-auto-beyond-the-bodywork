@@ -1,9 +1,8 @@
 /**
  * Data access of the vehicles domain (vehicle, technical specs and systems).
  *
- * The PostgreSQL implementation targets the normalized catalog schema (tables
- * `manufacturers`, `vehicles`, `vehicle_specs`, `vehicle_references`, `systems`,
- * `components`); the versioned migrations that create it are a separate task.
+ * The PostgreSQL implementation reads the schema of `apps/api/migrations`. An API vehicle is
+ * one IVF package, i.e. one `vehicle_version` row (the `vehicle` table is the model).
  * Every query is parameterized.
  */
 import type { IvfLocalizedText, IvfManifest, IvfSpec, IvfStatus } from "../../../../../packages/ivf/src/index.js";
@@ -97,15 +96,21 @@ interface SystemRow {
 }
 
 const SELECT_VEHICLE = `
-  SELECT v.slug, v.name, v.model, v.generation, v.version, v.year_start, v.year_end, v.demonstration,
-         m.slug AS manufacturer_slug, m.name AS manufacturer_name`;
+  SELECT vv.slug, vv.title AS name, vv.history, v.name AS model, g.name AS generation, vv.name AS version,
+         vv.year_start, vv.year_end,
+         EXISTS (SELECT 1 FROM asset a WHERE a.vehicle_version_id = vv.id AND a.demonstration) AS demonstration,
+         m.slug AS manufacturer_slug, m.name AS manufacturer_name
+  FROM vehicle_version vv
+  JOIN generation g ON g.id = vv.generation_id
+  JOIN vehicle v ON v.id = g.vehicle_id
+  JOIN manufacturer m ON m.id = v.manufacturer_id`;
 
 const SELECT_SPEC = `
-  SELECT v.slug AS vehicle_slug, s.key, s.label, s.value_text, s.value_number, s.unit, s.status,
+  SELECT vv.slug AS vehicle_slug, s.key, s.label, s.value_text, s.value_number, s.unit, s.status,
          r.slug AS source_ref
-  FROM vehicle_specs s
-  JOIN vehicles v ON v.id = s.vehicle_id
-  LEFT JOIN vehicle_references r ON r.id = s.reference_id`;
+  FROM spec s
+  JOIN vehicle_version vv ON vv.id = s.vehicle_version_id
+  LEFT JOIN reference r ON r.id = s.reference_id`;
 
 function vehicleFromRow(row: VehicleRow): VehicleSummaryRecord {
   return {
@@ -139,11 +144,9 @@ export class PgVehicleRepository implements VehicleRepository {
   async list(query: VehicleListQuery): Promise<Page<VehicleSummaryRecord>> {
     const { rows } = await this.db.query(
       `${SELECT_VEHICLE}
-       FROM vehicles v
-       JOIN manufacturers m ON m.id = v.manufacturer_id
-       WHERE ($1::text IS NULL OR v.slug COLLATE "C" > $1::text)
+       WHERE ($1::text IS NULL OR vv.slug COLLATE "C" > $1::text)
          AND ($2::text IS NULL OR m.slug = $2::text)
-       ORDER BY v.slug COLLATE "C"
+       ORDER BY vv.slug COLLATE "C"
        LIMIT $3`,
       [query.cursor ?? null, query.manufacturer ?? null, query.limit + 1],
     );
@@ -151,23 +154,17 @@ export class PgVehicleRepository implements VehicleRepository {
   }
 
   async findBySlug(slug: string): Promise<VehicleDetailRecord | null> {
-    const { rows } = await this.db.query(
-      `${SELECT_VEHICLE}, v.history
-       FROM vehicles v
-       JOIN manufacturers m ON m.id = v.manufacturer_id
-       WHERE v.slug = $1`,
-      [slug],
-    );
+    const { rows } = await this.db.query(`${SELECT_VEHICLE} WHERE vv.slug = $1`, [slug]);
     const row = rows[0] as VehicleRow | undefined;
     if (!row) return null;
 
-    const specs = await this.db.query(`${SELECT_SPEC} WHERE v.slug = $1 ORDER BY s.position, s.key`, [slug]);
+    const specs = await this.db.query(`${SELECT_SPEC} WHERE vv.slug = $1 ORDER BY s.position, s.key`, [slug]);
     const systems = await this.db.query(
       `SELECT sy.slug AS id, sy.kind, sy.name, sy.description, COUNT(c.id)::int AS component_count
-       FROM systems sy
-       JOIN vehicles v ON v.id = sy.vehicle_id
-       LEFT JOIN components c ON c.system_id = sy.id
-       WHERE v.slug = $1
+       FROM mechanical_system sy
+       JOIN vehicle_version vv ON vv.id = sy.vehicle_version_id
+       LEFT JOIN component c ON c.mechanical_system_id = sy.id
+       WHERE vv.slug = $1
        GROUP BY sy.id
        ORDER BY sy.position, sy.slug`,
       [slug],
@@ -192,8 +189,8 @@ export class PgVehicleRepository implements VehicleRepository {
     if (vehicleSlugs.length === 0 || keys.length === 0) return result;
     const { rows } = await this.db.query(
       `${SELECT_SPEC}
-       WHERE v.slug = ANY($1::text[]) AND s.key = ANY($2::text[])
-       ORDER BY v.slug, s.position, s.key`,
+       WHERE vv.slug = ANY($1::text[]) AND s.key = ANY($2::text[])
+       ORDER BY vv.slug, s.position, s.key`,
       [[...vehicleSlugs], [...keys]],
     );
     for (const row of rows as SpecRow[]) {

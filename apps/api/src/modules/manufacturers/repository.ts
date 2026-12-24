@@ -27,9 +27,11 @@ interface ManufacturerRow {
 }
 
 const SELECT_MANUFACTURER = `
-  SELECT m.slug, m.name, COUNT(v.id)::int AS vehicle_count
-  FROM manufacturers m
-  LEFT JOIN vehicles v ON v.manufacturer_id = m.id`;
+  SELECT m.slug, m.name, COUNT(vv.id)::int AS vehicle_count
+  FROM manufacturer m
+  LEFT JOIN vehicle v ON v.manufacturer_id = m.id
+  LEFT JOIN generation g ON g.vehicle_id = v.id
+  LEFT JOIN vehicle_version vv ON vv.generation_id = g.id`;
 
 function fromRow(row: ManufacturerRow): ManufacturerRecord {
   return { slug: row.slug, name: row.name, vehicleCount: Number(row.vehicle_count) };

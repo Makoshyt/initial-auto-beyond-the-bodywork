@@ -41,14 +41,14 @@ export class PgReferenceRepository implements ReferenceRepository {
   constructor(private readonly db: Queryable) {}
 
   async listByVehicle(vehicleSlug: string): Promise<ReferenceRecord[] | null> {
-    const vehicle = await this.db.query("SELECT id FROM vehicles WHERE slug = $1", [vehicleSlug]);
+    const vehicle = await this.db.query("SELECT id FROM vehicle_version WHERE slug = $1", [vehicleSlug]);
     const row = vehicle.rows[0] as { id: number | string } | undefined;
     if (!row) return null;
     const { rows } = await this.db.query(
       `SELECT r.slug AS id, r.kind, r.title, r.author, r.publisher, r.year, r.url,
               to_char(r.accessed, 'YYYY-MM-DD') AS accessed, r.locator
-       FROM vehicle_references r
-       WHERE r.vehicle_id = $1
+       FROM reference r
+       WHERE r.vehicle_version_id = $1
        ORDER BY r.slug COLLATE "C"`,
       [row.id],
     );

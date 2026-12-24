@@ -1,7 +1,7 @@
 /**
  * PostgreSQL repositories against a fake `Queryable`: checks that user input only ever
  * travels as a bound parameter and that rows are mapped to records correctly.
- * (Integration tests against a real database come with the migrations.)
+ * (The same queries run on a real database in ../db/migrate.integration.test.ts.)
  */
 import { describe, expect, it } from "vitest";
 import type { Queryable } from "../shared/db.js";

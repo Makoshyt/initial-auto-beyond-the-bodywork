@@ -101,6 +101,7 @@ npm run build          # typecheck + vite build of apps/web
 npm run dev:web        # Vite dev server for apps/web
 npm run preview:web    # preview the production build
 npm run dev:api        # API in watch mode (tsx)
+npm run db:migrate     # apply pending SQL migrations (needs DATABASE_URL)
 npm run ivf:validate -- <dir|file>   # IVF package validator CLI
 ```
 
@@ -136,7 +137,9 @@ Garage, technical sheet and fallback acceptance tests live in
 
 They also run axe-core on `/garage`, `/garage/:id` and the fallback, in English and Portuguese.
 
-PostgreSQL integration tests run only when `DATABASE_URL` is set in the environment.
+PostgreSQL integration tests run only when `TEST_DATABASE_URL` or `DATABASE_URL` is set in the
+environment. They work in temporary schemas that are dropped at the end, so the role needs the
+`CREATE` privilege on the database.
 
 ## Catalog API (`apps/api`)
 
@@ -177,8 +180,26 @@ DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run dev:api
 Logs are structured JSON (pino) with only method, path (no query string), status and timing:
 no headers, cookies, client IPs or connection data. Tests build the app with
 `buildApp(config, { repositories: createMemoryRepositories([manifest]) })` and `app.inject()`,
-without database or network. The database schema and migrations, the IVF seed, OpenAPI and
-rate limiting are delivered in the next tasks of phase E5.
+without database or network. The IVF seed, OpenAPI and rate limiting are delivered in the next
+tasks of phase E5.
+
+### Database migrations
+
+The schema lives in `apps/api/migrations/V<number>__<description>.sql` (Flyway naming) and is
+applied by `apps/api/src/db/migrate.ts`:
+
+```bash
+DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run db:migrate
+```
+
+- Each file runs in its own transaction and is recorded in `schema_migrations` with its SHA-256.
+  A failing file is rolled back completely; running again applies only what is pending.
+- Never edit an applied file: the checksum is verified on every run. Add a new version instead.
+- Files must not contain `BEGIN`/`COMMIT`. Concurrent runs are serialized by an advisory lock.
+
+`manufacturer` → `vehicle` (model) → `generation` → `vehicle_version` is the catalog; one IVF package
+is one `vehicle_version`, which owns its specs, systems, components, assets, licenses and references.
+The database never stores 3D files, only their path, hash, size and license.
 
 ## Design system
 

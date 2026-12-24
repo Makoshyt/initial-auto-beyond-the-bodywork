@@ -82,7 +82,7 @@ export class PgComponentRepository implements ComponentRepository {
   constructor(private readonly db: Queryable) {}
 
   private async vehicleId(slug: string): Promise<number | string | null> {
-    const { rows } = await this.db.query("SELECT id FROM vehicles WHERE slug = $1", [slug]);
+    const { rows } = await this.db.query("SELECT id FROM vehicle_version WHERE slug = $1", [slug]);
     const row = rows[0] as { id: number | string } | undefined;
     return row ? row.id : null;
   }
@@ -92,9 +92,9 @@ export class PgComponentRepository implements ComponentRepository {
     if (vehicleId === null) return null;
     const { rows } = await this.db.query(
       `SELECT c.slug AS id, sy.slug AS system, c.name, c.status
-       FROM components c
-       JOIN systems sy ON sy.id = c.system_id
-       WHERE c.vehicle_id = $1
+       FROM component c
+       JOIN mechanical_system sy ON sy.id = c.mechanical_system_id
+       WHERE c.vehicle_version_id = $1
          AND ($2::text IS NULL OR c.slug COLLATE "C" > $2::text)
          AND ($3::text IS NULL OR sy.slug = $3::text)
        ORDER BY c.slug COLLATE "C"
@@ -108,10 +108,10 @@ export class PgComponentRepository implements ComponentRepository {
   async findById(vehicleSlug: string, componentId: string): Promise<ComponentRecord | null> {
     const { rows } = await this.db.query(
       `SELECT c.id AS pk, c.slug AS id, sy.slug AS system, c.name, c.status, c.function, c.description, c.node_name
-       FROM components c
-       JOIN systems sy ON sy.id = c.system_id
-       JOIN vehicles v ON v.id = c.vehicle_id
-       WHERE v.slug = $1 AND c.slug = $2`,
+       FROM component c
+       JOIN mechanical_system sy ON sy.id = c.mechanical_system_id
+       JOIN vehicle_version vv ON vv.id = c.vehicle_version_id
+       WHERE vv.slug = $1 AND c.slug = $2`,
       [vehicleSlug, componentId],
     );
     const row = rows[0] as ComponentRow | undefined;
@@ -119,25 +119,25 @@ export class PgComponentRepository implements ComponentRepository {
 
     const refs = await this.db.query(
       `SELECT r.slug
-       FROM component_references cr
-       JOIN vehicle_references r ON r.id = cr.reference_id
+       FROM component_reference cr
+       JOIN reference r ON r.id = cr.reference_id
        WHERE cr.component_id = $1
        ORDER BY cr.position, r.slug`,
       [row.pk],
     );
     const relations = await this.db.query(
       `SELECT rel.type, t.slug AS target, rel.description, r.slug AS source_ref, rel.status
-       FROM component_relations rel
-       JOIN components t ON t.id = rel.target_component_id
-       LEFT JOIN vehicle_references r ON r.id = rel.reference_id
+       FROM component_relation rel
+       JOIN component t ON t.id = rel.target_component_id
+       LEFT JOIN reference r ON r.id = rel.reference_id
        WHERE rel.component_id = $1
        ORDER BY rel.position`,
       [row.pk],
     );
     const symptoms = await this.db.query(
       `SELECT fs.description, r.slug AS source_ref, fs.status
-       FROM component_failure_symptoms fs
-       LEFT JOIN vehicle_references r ON r.id = fs.reference_id
+       FROM failure_symptom fs
+       LEFT JOIN reference r ON r.id = fs.reference_id
        WHERE fs.component_id = $1
        ORDER BY fs.position`,
       [row.pk],
