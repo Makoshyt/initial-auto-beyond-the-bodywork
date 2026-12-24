@@ -69,7 +69,8 @@ export function sanitize(text: string): string {
   );
 }
 
-function display(file: string, cwd: string): string {
+/** Path as shown in reports: relative to `cwd` when inside it, always terminal-safe. */
+export function display(file: string, cwd: string): string {
   const rel = path.relative(cwd, file);
   const shown = rel === "" ? "." : rel.startsWith("..") || path.isAbsolute(rel) ? file : rel;
   return sanitize(shown.split(path.sep).join("/"));
@@ -171,8 +172,10 @@ export async function validateManifestFile(file: string): Promise<ManifestReport
   }
 }
 
-interface Collected {
+export interface Collected {
+  /** Absolute paths of the manifests found, in a stable order. */
   files: string[];
+  /** Why the target (or part of it) could not be searched. */
   problems: string[];
 }
 
@@ -199,6 +202,34 @@ async function walk(dir: string, depth: number, acc: Collected): Promise<void> {
       acc.files.push(full);
     }
   }
+}
+
+/**
+ * Finds the manifests of one target: the file itself, or every `*.ivf.json` under a
+ * directory. Never throws and never follows symbolic links. Shared with the API seed.
+ */
+export async function collectManifests(target: string): Promise<Collected> {
+  let st;
+  try {
+    st = await lstat(target);
+  } catch {
+    return { files: [], problems: ["path not found"] };
+  }
+  if (st.isSymbolicLink()) return { files: [], problems: ["refusing to follow a symbolic link"] };
+  if (st.isFile()) return { files: [target], problems: [] };
+  if (!st.isDirectory()) return { files: [], problems: ["not a file or directory"] };
+
+  const acc: Collected = { files: [], problems: [] };
+  try {
+    await walk(target, 0, acc);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "unknown error";
+    acc.problems.push(`cannot read directory (${code})`);
+  }
+  if (acc.files.length === 0 && acc.problems.length === 0) {
+    acc.problems.push(`no *${MANIFEST_SUFFIX} manifest found`);
+  }
+  return acc;
 }
 
 /** Runs the CLI and resolves with the exit code (0 valid, 1 invalid, 2 usage). */
@@ -230,44 +261,9 @@ export async function runCli(argv: readonly string[], io: CliIo, cwd: string = p
   for (const target of targets) {
     const abs = path.resolve(cwd, target);
     const shown = display(abs, cwd);
-    let st;
-    try {
-      st = await lstat(abs);
-    } catch {
-      io.out(`✖ ${shown} — path not found`);
-      failedTargets++;
-      continue;
-    }
-    let files: string[];
-    if (st.isSymbolicLink()) {
-      io.out(`✖ ${shown} — refusing to follow a symbolic link`);
-      failedTargets++;
-      continue;
-    } else if (st.isDirectory()) {
-      const acc: Collected = { files: [], problems: [] };
-      try {
-        await walk(abs, 0, acc);
-      } catch (error) {
-        const code = (error as NodeJS.ErrnoException).code ?? "unknown error";
-        acc.problems.push(`cannot read directory (${code})`);
-      }
-      for (const problem of acc.problems) io.out(`✖ ${shown} — ${sanitize(problem)}`);
-      if (acc.problems.length > 0) failedTargets++;
-      if (acc.files.length === 0) {
-        if (acc.problems.length === 0) {
-          io.out(`✖ ${shown} — no *${MANIFEST_SUFFIX} manifest found`);
-          failedTargets++;
-        }
-        continue;
-      }
-      files = acc.files;
-    } else if (st.isFile()) {
-      files = [abs];
-    } else {
-      io.out(`✖ ${shown} — not a file or directory`);
-      failedTargets++;
-      continue;
-    }
+    const { files, problems } = await collectManifests(abs);
+    for (const problem of problems) io.out(`✖ ${shown} — ${sanitize(problem)}`);
+    if (problems.length > 0) failedTargets++;
 
     for (const file of files) {
       if (seen.has(file)) continue;

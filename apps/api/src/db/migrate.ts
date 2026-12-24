@@ -107,7 +107,8 @@ function pendingMigrations(migrations: readonly Migration[], applied: readonly A
   return pending;
 }
 
-function messageOf(error: unknown): string {
+/** Message of any thrown value (connection errors may only carry a `code`). */
+export function messageOf(error: unknown): string {
   const { message, code } = (error ?? {}) as { message?: string; code?: string };
   return message || code || "unknown error";
 }

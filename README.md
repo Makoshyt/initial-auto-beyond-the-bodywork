@@ -102,6 +102,7 @@ npm run dev:web        # Vite dev server for apps/web
 npm run preview:web    # preview the production build
 npm run dev:api        # API in watch mode (tsx)
 npm run db:migrate     # apply pending SQL migrations (needs DATABASE_URL)
+npm run db:seed        # validate and import IVF packages (needs DATABASE_URL, after db:migrate)
 npm run ivf:validate -- <dir|file>   # IVF package validator CLI
 ```
 
@@ -180,8 +181,7 @@ DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run dev:api
 Logs are structured JSON (pino) with only method, path (no query string), status and timing:
 no headers, cookies, client IPs or connection data. Tests build the app with
 `buildApp(config, { repositories: createMemoryRepositories([manifest]) })` and `app.inject()`,
-without database or network. The IVF seed, OpenAPI and rate limiting are delivered in the next
-tasks of phase E5.
+without database or network. OpenAPI and rate limiting are delivered in the next tasks of phase E5.
 
 ### Database migrations
 
@@ -200,6 +200,24 @@ DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run db:migr
 `manufacturer` → `vehicle` (model) → `generation` → `vehicle_version` is the catalog; one IVF package
 is one `vehicle_version`, which owns its specs, systems, components, assets, licenses and references.
 The database never stores 3D files, only their path, hash, size and license.
+
+### Importing IVF packages (seed)
+
+```bash
+export DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql
+npm run db:migrate
+npm run db:seed                              # every package of packages/ivf-examples
+npm run db:seed -- path/to/package [...]     # other directories or *.ivf.json files
+```
+
+- Each package is validated by `packages/ivf` (schema, semantics, `.glb` size and SHA-256) before
+  the database is touched, then written in its own transaction with parameterized queries only.
+- A package that is invalid, or that the database refuses, is reported and rolled back alone: the
+  others are still imported and its previously imported version stays as it was.
+- Running it again is safe. The version is matched by the manifest `id` and its content is replaced,
+  so items removed from the manifest are also removed from the database.
+- Packages deleted from disk are not deleted from the database.
+- Exit codes: `0` everything imported, `1` any failure, `2` unknown option.
 
 ## Design system
 
