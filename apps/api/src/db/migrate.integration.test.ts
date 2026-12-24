@@ -288,6 +288,10 @@ describe.skipIf(!url)("migrations on PostgreSQL", () => {
       });
       expect((await repos.vehicles.findSpecs(["demo-a", "demo-b"], ["engine.code"])).size).toBe(2);
       expect(await repos.vehicles.findBySlug("missing")).toBeNull();
+      // Rows without ivf_version (imported before V002) have no complete manifest to serve.
+      expect(await repos.vehicles.findManifest("demo-a")).toBeNull();
+      expect(await repos.components.findVehicleSlugs("rod", 5)).toEqual(["demo-a", "demo-b"]);
+      expect(await repos.components.findVehicleSlugs("rod", 1)).toEqual(["demo-a"]);
 
       const components = await repos.components.listByVehicle("demo-a", { limit: 20, system: "engine" });
       expect(components?.items.map((c) => c.id)).toEqual(["crankshaft", "rod"]);

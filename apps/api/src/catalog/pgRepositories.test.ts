@@ -35,11 +35,13 @@ describe("PostgreSQL repositories", () => {
     await repos.vehicles.findBySlug(HOSTILE);
     await repos.vehicles.list({ limit: 20, cursor: HOSTILE, manufacturer: HOSTILE });
     await repos.vehicles.findSpecs([HOSTILE], ["engine.code"]);
+    await repos.vehicles.findManifest(HOSTILE);
+    await repos.components.findVehicleSlugs(HOSTILE, 2);
     await repos.components.listByVehicle(HOSTILE, { limit: 20 });
     await repos.components.findById(HOSTILE, HOSTILE);
     await repos.references.listByVehicle(HOSTILE);
 
-    expect(db.calls.length).toBeGreaterThanOrEqual(8);
+    expect(db.calls.length).toBeGreaterThanOrEqual(10);
     for (const call of db.calls) {
       expect(call.text).not.toContain("DROP TABLE");
       expect(call.text).toMatch(/\$1/);

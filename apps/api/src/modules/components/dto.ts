@@ -44,6 +44,15 @@ export interface ComponentDto extends ComponentSummaryDto {
   failureSymptoms: FailureSymptomDto[];
 }
 
+/** Component found without going through its vehicle: says which vehicle it belongs to. */
+export interface CatalogComponentDto extends ComponentDto {
+  vehicle: string;
+}
+
+export interface CatalogComponentQuery {
+  vehicle?: string;
+}
+
 export interface ListComponentsQuery {
   limit: number;
   cursor?: string;
@@ -143,6 +152,25 @@ export const componentSchema = {
     relations: { type: "array", items: relationSchema },
     failureSymptoms: { type: "array", items: failureSymptomSchema },
   },
+} as const;
+
+export const catalogComponentSchema = {
+  type: "object",
+  required: ["vehicle", ...componentSchema.required],
+  properties: { vehicle: slugSchema, ...componentSchema.properties },
+} as const;
+
+export const catalogComponentParamsSchema = {
+  type: "object",
+  required: ["id"],
+  properties: { id: slugSchema },
+  additionalProperties: false,
+} as const;
+
+export const catalogComponentQuerySchema = {
+  type: "object",
+  properties: { vehicle: slugSchema },
+  additionalProperties: false,
 } as const;
 
 export const componentPageSchema = pageSchema(componentSummarySchema);

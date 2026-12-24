@@ -15,6 +15,8 @@ import {
   slugSchema,
   statusSchema,
 } from "../../shared/schemas.js";
+import { referenceSchema, toReferenceDto, type ReferenceDto } from "../references/dto.js";
+import type { ReferenceRecord } from "../references/repository.js";
 import type { SpecRecord, SystemRecord, VehicleDetailRecord, VehicleSummaryRecord } from "./repository.js";
 
 /**
@@ -38,7 +40,7 @@ export interface SpecDto {
   label: IvfLocalizedText | null;
   value: number | string;
   unit: string;
-  /** Id of the reference (see /vehicles/:slug/references), or null when unsourced. */
+  /** Id of an item of the vehicle `references`, or null when unsourced. */
   sourceRef: string | null;
   status: IvfStatus;
 }
@@ -67,6 +69,7 @@ export interface VehicleDetailDto extends VehicleSummaryDto {
   history: IvfLocalizedText | null;
   specs: SpecDto[];
   systems: SystemDto[];
+  references: ReferenceDto[];
 }
 
 export interface ListVehiclesQuery {
@@ -125,12 +128,16 @@ function toSystemDto(record: SystemRecord): SystemDto {
   };
 }
 
-export function toVehicleDetailDto(record: VehicleDetailRecord): VehicleDetailDto {
+export function toVehicleDetailDto(
+  record: VehicleDetailRecord,
+  references: readonly ReferenceRecord[],
+): VehicleDetailDto {
   return {
     ...toVehicleSummaryDto(record, record.specs),
     history: record.history,
     specs: record.specs.map(toSpecDto),
     systems: record.systems.map(toSystemDto),
+    references: references.map(toReferenceDto),
   };
 }
 
@@ -206,12 +213,41 @@ export const systemSchema = {
 
 export const vehicleDetailSchema = {
   type: "object",
-  required: [...vehicleSummaryRequired, "history", "specs", "systems"],
+  required: [...vehicleSummaryRequired, "history", "specs", "systems", "references"],
   properties: {
     ...vehicleSummaryProperties,
     history: nullableLocalizedTextSchema,
     specs: { type: "array", items: specSchema },
     systems: { type: "array", items: systemSchema },
+    references: { type: "array", items: referenceSchema },
+  },
+} as const;
+
+const ivfObject = { type: "object", additionalProperties: true } as const;
+const ivfList = { type: "array", items: ivfObject } as const;
+
+/**
+ * Envelope of an IVF manifest. The items are open on purpose: their contract is the IVF JSON
+ * Schema, already enforced when the package was imported, and is not duplicated here.
+ */
+export const ivfManifestSchema = {
+  type: "object",
+  description: "IVF manifest; the full contract is packages/ivf/schema/ivf-0.1.schema.json",
+  required: ["ivfVersion", "id", "vehicle", "specs", "systems", "components", "assets", "licenses", "references"],
+  properties: {
+    ivfVersion: { type: "string" },
+    id: slugSchema,
+    name: localizedTextSchema,
+    history: localizedTextSchema,
+    vehicle: ivfObject,
+    specs: ivfList,
+    systems: ivfList,
+    components: ivfList,
+    cameras: ivfList,
+    animations: ivfList,
+    assets: ivfList,
+    licenses: ivfList,
+    references: ivfList,
   },
 } as const;
 

@@ -12,6 +12,7 @@
 import type { IvfManifest } from "../../../../packages/ivf/src/index.js";
 import type { Queryable } from "../shared/db.js";
 import { slugify } from "../shared/slug.js";
+import { canonicalManifest } from "./canonicalManifest.js";
 import { manufacturerSlug } from "./memoryCatalog.js";
 
 /** Arbitrary constant: serializes concurrent imports (they upsert the same shared rows). */
@@ -53,8 +54,9 @@ const UPSERT_ENGINE = `
   RETURNING id`;
 
 const UPSERT_VERSION = `
-  INSERT INTO vehicle_version (generation_id, engine_id, slug, name, title, history, year_start, year_end)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+  INSERT INTO vehicle_version
+    (generation_id, engine_id, slug, name, title, history, year_start, year_end, ivf_version, cameras, animations)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
   ON CONFLICT (slug) DO UPDATE SET
     generation_id = EXCLUDED.generation_id,
     engine_id     = EXCLUDED.engine_id,
@@ -62,7 +64,10 @@ const UPSERT_VERSION = `
     title         = EXCLUDED.title,
     history       = EXCLUDED.history,
     year_start    = EXCLUDED.year_start,
-    year_end      = EXCLUDED.year_end
+    year_end      = EXCLUDED.year_end,
+    ivf_version   = EXCLUDED.ivf_version,
+    cameras       = EXCLUDED.cameras,
+    animations    = EXCLUDED.animations
   RETURNING id`;
 
 /** Dependents first. Component links, relations and symptoms go with component (cascade). */
@@ -76,22 +81,27 @@ const DELETE_CONTENT = [
 ] as const;
 
 const INSERT_LICENSES = `
-  INSERT INTO license (vehicle_version_id, slug, spdx, holder, attribution, url)
-  SELECT $1::bigint, x.slug, x.spdx, x.holder, x.attribution, x.url
-  FROM jsonb_to_recordset($2::jsonb) AS x (slug text, spdx text, holder text, attribution text, url text)`;
+  INSERT INTO license (vehicle_version_id, position, slug, spdx, holder, attribution, url)
+  SELECT $1::bigint, x.position, x.slug, x.spdx, x.holder, x.attribution, x.url
+  FROM jsonb_to_recordset($2::jsonb) AS x (
+    position integer, slug text, spdx text, holder text, attribution text, url text
+  )`;
 
 const INSERT_REFERENCES = `
-  INSERT INTO reference (vehicle_version_id, slug, kind, title, author, publisher, year, url, accessed, locator)
-  SELECT $1::bigint, x.slug, x.kind, x.title, x.author, x.publisher, x.year, x.url, x.accessed, x.locator
+  INSERT INTO reference
+    (vehicle_version_id, position, slug, kind, title, author, publisher, year, url, accessed, locator)
+  SELECT $1::bigint, x.position, x.slug, x.kind, x.title, x.author, x.publisher, x.year, x.url, x.accessed, x.locator
   FROM jsonb_to_recordset($2::jsonb) AS x (
-    slug text, kind text, title text, author text, publisher text, year integer, url text, accessed date, locator text
+    position integer, slug text, kind text, title text, author text, publisher text, year integer, url text,
+    accessed date, locator text
   )`;
 
 const INSERT_ASSETS = `
-  INSERT INTO asset (vehicle_version_id, license_id, slug, path, sha256, bytes, demonstration, description)
-  SELECT $1::bigint, l.id, x.slug, x.path, x.sha256, x.bytes, x.demonstration, x.description
+  INSERT INTO asset (vehicle_version_id, license_id, position, slug, path, sha256, bytes, demonstration, description)
+  SELECT $1::bigint, l.id, x.position, x.slug, x.path, x.sha256, x.bytes, x.demonstration, x.description
   FROM jsonb_to_recordset($2::jsonb) AS x (
-    slug text, license text, path text, sha256 text, bytes integer, demonstration boolean, description jsonb
+    position integer, slug text, license text, path text, sha256 text, bytes integer, demonstration boolean,
+    description jsonb
   )
   JOIN license l ON l.vehicle_version_id = $1::bigint AND l.slug = x.license`;
 
@@ -111,10 +121,13 @@ const INSERT_SYSTEMS = `
 
 const INSERT_COMPONENTS = `
   INSERT INTO component
-    (vehicle_version_id, mechanical_system_id, slug, name, function, description, node_name, status)
-  SELECT $1::bigint, s.id, x.slug, x.name, x.function, x.description, x.node_name, x.status
+    (vehicle_version_id, mechanical_system_id, position, slug, name, function, description, node_name, status,
+     explode_offset, interactions)
+  SELECT $1::bigint, s.id, x.position, x.slug, x.name, x.function, x.description, x.node_name, x.status,
+         x.explode_offset, x.interactions
   FROM jsonb_to_recordset($2::jsonb) AS x (
-    slug text, system text, name jsonb, function jsonb, description jsonb, node_name text, status text
+    position integer, slug text, system text, name jsonb, function jsonb, description jsonb, node_name text,
+    status text, explode_offset jsonb, interactions jsonb
   )
   JOIN mechanical_system s ON s.vehicle_version_id = $1::bigint AND s.slug = x.system`;
 
@@ -153,7 +166,8 @@ function contentOf(manifest: IvfManifest): readonly (readonly [sql: string, rows
   return [
     [
       INSERT_LICENSES,
-      manifest.licenses.map((l) => ({
+      manifest.licenses.map((l, position) => ({
+        position,
         slug: l.id,
         spdx: l.spdx,
         holder: l.holder,
@@ -163,7 +177,8 @@ function contentOf(manifest: IvfManifest): readonly (readonly [sql: string, rows
     ],
     [
       INSERT_REFERENCES,
-      manifest.references.map((r) => ({
+      manifest.references.map((r, position) => ({
+        position,
         slug: r.id,
         kind: r.kind,
         title: r.title,
@@ -177,7 +192,8 @@ function contentOf(manifest: IvfManifest): readonly (readonly [sql: string, rows
     ],
     [
       INSERT_ASSETS,
-      manifest.assets.map((a) => ({
+      manifest.assets.map((a, position) => ({
+        position,
         slug: a.id,
         license: a.license,
         path: a.path,
@@ -212,7 +228,8 @@ function contentOf(manifest: IvfManifest): readonly (readonly [sql: string, rows
     ],
     [
       INSERT_COMPONENTS,
-      components.map((c) => ({
+      components.map((c, position) => ({
+        position,
         slug: c.id,
         system: c.system,
         name: c.name,
@@ -220,6 +237,8 @@ function contentOf(manifest: IvfManifest): readonly (readonly [sql: string, rows
         description: c.description,
         node_name: c.nodeName,
         status: c.status,
+        explode_offset: c.explodeOffset,
+        interactions: c.interactions,
       })),
     ],
     [
@@ -315,6 +334,9 @@ async function writePackage(db: Queryable, manifest: IvfManifest, slugs: Catalog
     json(manifest.history),
     vehicle.years.start,
     vehicle.years.end ?? null,
+    manifest.ivfVersion,
+    json(manifest.cameras),
+    json(manifest.animations),
   ]);
 
   for (const sql of DELETE_CONTENT) await db.query(sql, [versionId]);
@@ -334,7 +356,7 @@ export async function importPackage(client: Queryable, manifest: IvfManifest): P
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock($1)", [LOCK_KEY]);
-    await writePackage(client, manifest, slugs);
+    await writePackage(client, canonicalManifest(manifest), slugs);
     await client.query("COMMIT");
   } catch (error) {
     // The original error matters more than a rollback failure (e.g. a lost connection).

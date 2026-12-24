@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { IvfManifest } from "../../../../packages/ivf/src/index.js";
+import { validateManifest, type IvfManifest } from "../../../../packages/ivf/src/index.js";
 import { API_PREFIX, buildApp } from "../app.js";
 import { createMemoryRepositories, createPgRepositories } from "../catalog/repositories.js";
 import { loadMigrations, migrate } from "./migrate.js";
@@ -86,6 +86,7 @@ describe.skipIf(!url)("db:seed on PostgreSQL", () => {
     const expected = createMemoryRepositories([manifest]);
     const { id } = manifest;
     expect(await actual.vehicles.findBySlug(id)).toEqual(await expected.vehicles.findBySlug(id));
+    expect(await actual.vehicles.findManifest(id)).toEqual(await expected.vehicles.findManifest(id));
     expect(await actual.references.listByVehicle(id)).toEqual(await expected.references.listByVehicle(id));
     const page = { limit: 500 };
     expect(await actual.components.listByVehicle(id, page)).toEqual(await expected.components.listByVehicle(id, page));
@@ -109,6 +110,12 @@ describe.skipIf(!url)("db:seed on PostgreSQL", () => {
       const res = await app.inject({ method: "GET", url: `${API_PREFIX}/vehicles/ae86-demo` });
       expect(res.statusCode).toBe(200);
       expect(res.json()).toMatchObject({ slug: "ae86-demo", demonstration: true, model: "Sprinter Trueno" });
+
+      const ivf = await app.inject({ method: "GET", url: `${API_PREFIX}/vehicles/ae86-demo/ivf` });
+      expect(ivf.statusCode).toBe(200);
+      expect(validateManifest(ivf.json()).errors).toEqual([]);
+      const component = await app.inject({ method: "GET", url: `${API_PREFIX}/components/hood` });
+      expect(component.json()).toMatchObject({ id: "hood", vehicle: "ae86-demo" });
     } finally {
       await app.close();
     }

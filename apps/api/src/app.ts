@@ -6,7 +6,7 @@
  * `server.ts` calls it with the validated environment and PostgreSQL repositories.
  *
  * Domain modules (manufacturers, vehicles, components, references) are mounted under
- * `/api/v1`. Errors are answered as RFC 9457 `application/problem+json`.
+ * `/api/v1`; `/health` stays outside the versioned prefix. Errors are answered as RFC 9457 `application/problem+json`.
  * Logs are structured (pino) and never contain headers, cookies, client IPs, query
  * strings or connection data.
  */
@@ -16,6 +16,7 @@ import { createPgRepositories, type Repositories } from "./catalog/repositories.
 import type { AppConfig } from "./config.js";
 import { componentRoutes } from "./modules/components/routes.js";
 import { ComponentService } from "./modules/components/service.js";
+import { healthRoutes } from "./modules/health/routes.js";
 import { manufacturerRoutes } from "./modules/manufacturers/routes.js";
 import { ManufacturerService } from "./modules/manufacturers/service.js";
 import { referenceRoutes } from "./modules/references/routes.js";
@@ -34,6 +35,8 @@ export interface LogDestination {
 export interface BuildAppOptions {
   /** Injected repositories (tests); when absent, PostgreSQL is used via config.databaseUrl. */
   repositories?: Repositories;
+  /** Data source check of /health for injected repositories; PostgreSQL has its own. */
+  ping?: () => Promise<void>;
   /** Destination of the JSON log lines (tests); defaults to stdout. */
   logStream?: LogDestination;
 }
@@ -102,11 +105,14 @@ export function buildApp(config: AppConfig, options: BuildAppOptions = {}): Fast
     },
   });
 
-  let repositories = options.repositories;
+  let { repositories, ping } = options;
   if (!repositories) {
     if (!config.databaseUrl) throw new Error("buildApp needs config.databaseUrl or injected repositories");
     const db = createPool(config.databaseUrl);
     repositories = createPgRepositories(db);
+    ping = async () => {
+      await db.query("SELECT 1");
+    };
     app.addHook("onClose", async () => {
       await db.end();
     });
@@ -137,11 +143,12 @@ export function buildApp(config: AppConfig, options: BuildAppOptions = {}): Fast
 
   const services = {
     manufacturers: new ManufacturerService(repositories.manufacturers),
-    vehicles: new VehicleService(repositories.vehicles),
+    vehicles: new VehicleService(repositories.vehicles, repositories.references),
     components: new ComponentService(repositories.components),
     references: new ReferenceService(repositories.references),
   };
 
+  void app.register(healthRoutes, { ping });
   void app.register(
     async (api) => {
       await api.register(manufacturerRoutes, { service: services.manufacturers });

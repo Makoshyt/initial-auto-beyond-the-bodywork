@@ -47,6 +47,8 @@ export interface ComponentRepository {
   listByVehicle(vehicleSlug: string, query: ComponentListQuery): Promise<Page<ComponentSummaryRecord> | null>;
   /** One component of a vehicle, or null when the vehicle or the component does not exist. */
   findById(vehicleSlug: string, componentId: string): Promise<ComponentRecord | null>;
+  /** Slugs (sorted, at most `limit`) of the vehicles that declare a component with this id. */
+  findVehicleSlugs(componentId: string, limit: number): Promise<string[]>;
 }
 
 // ---------------------------------------------------------------------------
@@ -166,6 +168,19 @@ export class PgComponentRepository implements ComponentRepository {
       })),
     };
   }
+
+  async findVehicleSlugs(componentId: string, limit: number): Promise<string[]> {
+    const { rows } = await this.db.query(
+      `SELECT vv.slug
+       FROM component c
+       JOIN vehicle_version vv ON vv.id = c.vehicle_version_id
+       WHERE c.slug = $1
+       ORDER BY vv.slug COLLATE "C"
+       LIMIT $2`,
+      [componentId, limit],
+    );
+    return (rows as { slug: string }[]).map((r) => r.slug);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -214,5 +229,12 @@ export class MemoryComponentRepository implements ComponentRepository {
   async findById(vehicleSlug: string, componentId: string): Promise<ComponentRecord | null> {
     const component = this.catalog.findVehicle(vehicleSlug)?.components.find((c) => c.id === componentId);
     return component ? componentRecord(component) : null;
+  }
+
+  async findVehicleSlugs(componentId: string, limit: number): Promise<string[]> {
+    return this.catalog.vehicles
+      .filter((v) => v.components.some((c) => c.id === componentId))
+      .slice(0, limit)
+      .map((v) => v.id);
   }
 }

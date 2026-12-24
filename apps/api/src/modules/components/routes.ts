@@ -2,10 +2,14 @@
 import type { FastifyPluginAsync } from "fastify";
 import { slugParamsSchema } from "../../shared/schemas.js";
 import {
+  catalogComponentParamsSchema,
+  catalogComponentQuerySchema,
+  catalogComponentSchema,
   componentPageSchema,
   componentParamsSchema,
   componentSchema,
   listComponentsQuerySchema,
+  type CatalogComponentQuery,
   type ComponentParams,
   type ListComponentsQuery,
 } from "./dto.js";
@@ -41,5 +45,19 @@ export const componentRoutes: FastifyPluginAsync<ComponentRoutesOptions> = async
       },
     },
     async (request) => service.get(request.params.slug, request.params.componentId),
+  );
+
+  app.get<{ Params: { id: string }; Querystring: CatalogComponentQuery }>(
+    "/components/:id",
+    {
+      schema: {
+        tags: ["components"],
+        summary: "Get a component by id; `vehicle` is needed when several vehicles share the id",
+        params: catalogComponentParamsSchema,
+        querystring: catalogComponentQuerySchema,
+        response: { 200: catalogComponentSchema },
+      },
+    },
+    async (request) => service.getFromCatalog(request.params.id, request.query.vehicle),
   );
 };

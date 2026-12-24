@@ -6,6 +6,7 @@
  * Every query is parameterized.
  */
 import type { IvfLocalizedText, IvfManifest, IvfSpec, IvfStatus } from "../../../../../packages/ivf/src/index.js";
+import { canonicalManifest } from "../../catalog/canonicalManifest.js";
 import { manufacturerSlug, type MemoryCatalog } from "../../catalog/memoryCatalog.js";
 import { toNumberOrNull, type Queryable } from "../../shared/db.js";
 import { pageOf, toPage, type Page, type PageQuery } from "../../shared/pagination.js";
@@ -56,6 +57,11 @@ export interface VehicleRepository {
   findBySlug(slug: string): Promise<VehicleDetailRecord | null>;
   /** Specs with the given keys for each vehicle slug (absent keys are simply missing). */
   findSpecs(vehicleSlugs: readonly string[], keys: readonly string[]): Promise<Map<string, SpecRecord[]>>;
+  /**
+   * The whole IVF manifest in canonical form (see catalog/canonicalManifest.ts), or null when
+   * the vehicle does not exist or was imported before the catalog kept complete manifests.
+   */
+  findManifest(slug: string): Promise<IvfManifest | null>;
 }
 
 // ---------------------------------------------------------------------------
@@ -111,6 +117,104 @@ const SELECT_SPEC = `
   FROM spec s
   JOIN vehicle_version vv ON vv.id = s.vehicle_version_id
   LEFT JOIN reference r ON r.id = s.reference_id`;
+
+/**
+ * One statement, so the manifest is a consistent snapshot even while the package is being
+ * re-imported. Absent values are NULL columns, removed by jsonb_strip_nulls (IVF has no null);
+ * jsonb_agg of no rows is NULL too, hence the COALESCE of the mandatory lists.
+ */
+const SELECT_MANIFEST = `
+  SELECT jsonb_strip_nulls(jsonb_build_object(
+    'ivfVersion', vv.ivf_version,
+    'id', vv.slug,
+    'name', vv.title,
+    'history', vv.history,
+    'vehicle', jsonb_build_object(
+      'manufacturer', m.name, 'model', v.name, 'generation', g.name, 'version', vv.name,
+      'years', jsonb_build_object('start', vv.year_start, 'end', vv.year_end)
+    ),
+    'specs', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'key', s.key, 'label', s.label, 'value', COALESCE(to_jsonb(s.value_number), to_jsonb(s.value_text)),
+        'unit', s.unit, 'sourceRef', r.slug, 'status', s.status
+      ) ORDER BY s.position, s.key)
+      FROM spec s
+      LEFT JOIN reference r ON r.id = s.reference_id
+      WHERE s.vehicle_version_id = vv.id
+    ), '[]'::jsonb),
+    'systems', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', sy.slug, 'kind', sy.kind, 'name', sy.name, 'description', sy.description
+      ) ORDER BY sy.position, sy.slug)
+      FROM mechanical_system sy
+      WHERE sy.vehicle_version_id = vv.id
+    ), '[]'::jsonb),
+    'components', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', c.slug, 'system', csy.slug, 'name', c.name, 'function', c.function, 'description', c.description,
+        'status', c.status,
+        'sourceRefs', (
+          SELECT jsonb_agg(r.slug ORDER BY cr.position, r.slug)
+          FROM component_reference cr
+          JOIN reference r ON r.id = cr.reference_id
+          WHERE cr.component_id = c.id
+        ),
+        'relations', (
+          SELECT jsonb_agg(jsonb_build_object(
+            'type', rel.type, 'target', t.slug, 'description', rel.description, 'sourceRef', r.slug,
+            'status', rel.status
+          ) ORDER BY rel.position)
+          FROM component_relation rel
+          JOIN component t ON t.id = rel.target_component_id
+          LEFT JOIN reference r ON r.id = rel.reference_id
+          WHERE rel.component_id = c.id
+        ),
+        'failureSymptoms', (
+          SELECT jsonb_agg(jsonb_build_object(
+            'description', fs.description, 'sourceRef', r.slug, 'status', fs.status
+          ) ORDER BY fs.position)
+          FROM failure_symptom fs
+          LEFT JOIN reference r ON r.id = fs.reference_id
+          WHERE fs.component_id = c.id
+        ),
+        'nodeName', c.node_name, 'explodeOffset', c.explode_offset, 'interactions', c.interactions
+      ) ORDER BY c.position, c.slug)
+      FROM component c
+      JOIN mechanical_system csy ON csy.id = c.mechanical_system_id
+      WHERE c.vehicle_version_id = vv.id
+    ), '[]'::jsonb),
+    'cameras', vv.cameras,
+    'animations', vv.animations,
+    'assets', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', a.slug, 'path', a.path, 'sha256', a.sha256, 'bytes', a.bytes, 'license', l.slug,
+        'demonstration', CASE WHEN a.demonstration THEN true END, 'description', a.description
+      ) ORDER BY a.position, a.slug)
+      FROM asset a
+      JOIN license l ON l.id = a.license_id
+      WHERE a.vehicle_version_id = vv.id
+    ), '[]'::jsonb),
+    'licenses', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', l.slug, 'spdx', l.spdx, 'holder', l.holder, 'attribution', l.attribution, 'url', l.url
+      ) ORDER BY l.position, l.slug)
+      FROM license l
+      WHERE l.vehicle_version_id = vv.id
+    ), '[]'::jsonb),
+    'references', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', r.slug, 'kind', r.kind, 'title', r.title, 'author', r.author, 'publisher', r.publisher,
+        'year', r.year, 'url', r.url, 'accessed', to_char(r.accessed, 'YYYY-MM-DD'), 'locator', r.locator
+      ) ORDER BY r.position, r.slug)
+      FROM reference r
+      WHERE r.vehicle_version_id = vv.id
+    ), '[]'::jsonb)
+  )) AS manifest
+  FROM vehicle_version vv
+  JOIN generation g ON g.id = vv.generation_id
+  JOIN vehicle v ON v.id = g.vehicle_id
+  JOIN manufacturer m ON m.id = v.manufacturer_id
+  WHERE vv.slug = $1 AND vv.ivf_version IS NOT NULL`;
 
 function vehicleFromRow(row: VehicleRow): VehicleSummaryRecord {
   return {
@@ -201,6 +305,11 @@ export class PgVehicleRepository implements VehicleRepository {
     }
     return result;
   }
+
+  async findManifest(slug: string): Promise<IvfManifest | null> {
+    const { rows } = await this.db.query(SELECT_MANIFEST, [slug]);
+    return (rows[0] as { manifest: IvfManifest } | undefined)?.manifest ?? null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -268,5 +377,10 @@ export class MemoryVehicleRepository implements VehicleRepository {
       if (specs.length > 0) result.set(slug, specs);
     }
     return result;
+  }
+
+  async findManifest(slug: string): Promise<IvfManifest | null> {
+    const manifest = this.catalog.findVehicle(slug);
+    return manifest ? canonicalManifest(manifest) : null;
   }
 }

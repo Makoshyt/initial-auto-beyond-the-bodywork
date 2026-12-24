@@ -1,7 +1,13 @@
 /** HTTP routes of the vehicles domain (mounted under /api/v1). */
 import type { FastifyPluginAsync } from "fastify";
 import { slugParamsSchema } from "../../shared/schemas.js";
-import { listVehiclesQuerySchema, vehicleDetailSchema, vehiclePageSchema, type ListVehiclesQuery } from "./dto.js";
+import {
+  ivfManifestSchema,
+  listVehiclesQuerySchema,
+  vehicleDetailSchema,
+  vehiclePageSchema,
+  type ListVehiclesQuery,
+} from "./dto.js";
 import type { VehicleService } from "./service.js";
 
 export interface VehicleRoutesOptions {
@@ -27,11 +33,24 @@ export const vehicleRoutes: FastifyPluginAsync<VehicleRoutesOptions> = async (ap
     {
       schema: {
         tags: ["vehicles"],
-        summary: "Get a vehicle with its technical sheet and systems",
+        summary: "Get a vehicle with its technical sheet, systems and references",
         params: slugParamsSchema,
         response: { 200: vehicleDetailSchema },
       },
     },
     async (request) => service.get(request.params.slug),
+  );
+
+  app.get<{ Params: { slug: string } }>(
+    "/vehicles/:slug/ivf",
+    {
+      schema: {
+        tags: ["vehicles"],
+        summary: "Get the IVF manifest of a vehicle, rebuilt from the catalog",
+        params: slugParamsSchema,
+        response: { 200: ivfManifestSchema },
+      },
+    },
+    async (request) => service.getManifest(request.params.slug),
   );
 };

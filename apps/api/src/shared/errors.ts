@@ -29,6 +29,7 @@ const TITLES: Readonly<Record<number, string>> = {
   404: "Not Found",
   405: "Method Not Allowed",
   406: "Not Acceptable",
+  409: "Conflict",
   413: "Content Too Large",
   415: "Unsupported Media Type",
   429: "Too Many Requests",
@@ -65,5 +66,12 @@ export class NotFoundError extends HttpProblem {
   constructor(detail: string) {
     super(404, detail);
     this.name = "NotFoundError";
+  }
+}
+
+export class ConflictError extends HttpProblem {
+  constructor(detail: string) {
+    super(409, detail);
+    this.name = "ConflictError";
   }
 }

@@ -154,10 +154,21 @@ packages) and `dto.ts` (public types, response schemas, mappers).
 | `GET /manufacturers?limit&cursor` | Manufacturers (cursor pagination by slug) |
 | `GET /manufacturers/:slug` | One manufacturer |
 | `GET /vehicles?limit&cursor&manufacturer` | Vehicles with garage key specs |
-| `GET /vehicles/:slug` | Vehicle, technical sheet (unit, source, status) and systems |
+| `GET /vehicles/:slug` | Vehicle, technical sheet (unit, source, status), systems and references |
+| `GET /vehicles/:slug/ivf` | IVF manifest rebuilt from the catalog |
 | `GET /vehicles/:slug/components?limit&cursor&system` | Components of a vehicle |
 | `GET /vehicles/:slug/components/:componentId` | Component with relations, failure symptoms and references |
+| `GET /components/:id?vehicle` | Same component, found without its vehicle (the answer names it) |
 | `GET /vehicles/:slug/references` | References cited by the package |
+
+`GET /health` (no prefix) returns `200 {"status":"ok"}`, or `503` when the database does not answer
+within 2 seconds.
+
+Component ids are unique per vehicle only: `GET /components/:id` returns `409` when several
+vehicles share the id and `vehicle` is not given. The manifest of `/ivf` means the same as the
+imported one, in canonical form: empty optional lists and `demonstration: false` are omitted, and a
+relation without status is written as `unverified`. Packages imported before migration `V002` answer
+`404` there until `npm run db:seed` runs again.
 
 `limit` defaults to 20 (max 50). Invalid parameters (or unknown ones) return `400`, missing
 resources `404`, unexpected failures a generic `500`; all errors are RFC 9457
