@@ -20,6 +20,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { buttonClasses } from "../components/ui/Button";
+import { HowItWorksSection } from "../features/education/HowItWorksSection";
 import { ArticulationControls } from "../features/explorer/ArticulationControls";
 import { ComponentList } from "../features/explorer/ComponentList";
 import { getEngineAnimation } from "../features/explorer/engineAnimation";
@@ -209,6 +210,7 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
         {view.kind === "viewer" ? (
           <ComponentList systems={manifest.systems} components={manifest.components} leadSystemIds={leadSystemIds} />
         ) : null}
+        <HowItWorksSection manifest={manifest} variant="panel" />
       </aside>
     </section>
   );

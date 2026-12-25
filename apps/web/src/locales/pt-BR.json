@@ -158,7 +158,7 @@
       "statusHintNoSource": "Não verificado: nenhuma fonte é citada para este valor, então ele ainda não pode ser verificado."
     },
     "references": {
-      "eyebrow": "03 · Fontes",
+      "eyebrow": "04 · Fontes",
       "title": "Referências",
       "description": "Fontes citadas pelo pacote, numeradas como aparecem ao lado de cada valor.",
       "listLabel": "Referências numeradas",
@@ -168,7 +168,7 @@
       "empty": "O pacote não cita referências."
     },
     "credits": {
-      "eyebrow": "04 · Créditos",
+      "eyebrow": "05 · Créditos",
       "title": "Créditos e licenças",
       "description": "Licenças dos recursos 3D e dos textos deste pacote de veículo.",
       "listLabel": "Recursos e licenças",
@@ -191,6 +191,15 @@
       "description": "Algo deu errado ao ler o pacote do veículo. Tente novamente.",
       "retry": "Tentar novamente"
     }
+  },
+  "howItWorks": {
+    "eyebrow": "03 · Motor",
+    "title": "Como funciona",
+    "description": "Conteúdo educacional simplificado. Textos marcados como “Não verificado” ainda não foram revisados por uma pessoa com base nas fontes citadas.",
+    "strokesLabel": "Os quatro tempos, em ordem",
+    "parts": "O que cada componente faz",
+    "referencesLabel": "Referências citadas nesta seção",
+    "empty": "O pacote não declara conteúdo de motor para explicar."
   },
   "explore": {
     "eyebrow": "Explorador",

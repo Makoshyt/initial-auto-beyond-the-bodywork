@@ -5,6 +5,7 @@
  *   and pointing to the numbered reference list.
  * - Specs in SpecRow: value, unit, source ([n] reference) and status badge; unverified
  *   badges carry an accessible tooltip explaining the status.
+ * - "How it works": engine concepts and component functions, with status and sources.
  * - Numbered references, credits and licenses of the assets, and a CTA to the explorer.
  * - Loading, not-found, invalid-package and error states.
  *
@@ -25,6 +26,7 @@ import {
 } from "../components/ui/index.js";
 import { useVehicleRepository } from "../data/VehicleRepositoryContext";
 import type { VehicleLookup } from "../data/vehicleRepository";
+import { HowItWorksSection } from "../features/education/HowItWorksSection";
 import { buildTechnicalSheet, type TechnicalSheet } from "../features/vehicle/technicalSheet";
 import { isValidVehicleId } from "../vehicleId.js";
 import { NotFoundPage } from "./NotFoundPage.js";
@@ -172,6 +174,7 @@ function VehicleSheet({ lookup }: { lookup: Extract<VehicleLookup, { status: "ok
 
       <HistorySection sheet={sheet} />
       <SpecsSection sheet={sheet} language={language} />
+      <HowItWorksSection manifest={lookup.manifest} variant="page" />
       <ReferencesSection sheet={sheet} />
       <CreditsSection sheet={sheet} />
     </article>

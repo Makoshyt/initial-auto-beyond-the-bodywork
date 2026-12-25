@@ -158,7 +158,7 @@
       "statusHintNoSource": "Not verified: no source is cited for this value, so it cannot be verified yet."
     },
     "references": {
-      "eyebrow": "03 · Sources",
+      "eyebrow": "04 · Sources",
       "title": "References",
       "description": "Sources cited by the package, numbered as they appear next to each value.",
       "listLabel": "Numbered references",
@@ -168,7 +168,7 @@
       "empty": "The package cites no references."
     },
     "credits": {
-      "eyebrow": "04 · Credits",
+      "eyebrow": "05 · Credits",
       "title": "Credits and licenses",
       "description": "Licenses of the 3D assets and texts of this vehicle package.",
       "listLabel": "Assets and licenses",
@@ -191,6 +191,15 @@
       "description": "Something went wrong while reading the vehicle package. Please try again.",
       "retry": "Try again"
     }
+  },
+  "howItWorks": {
+    "eyebrow": "03 · Engine",
+    "title": "How it works",
+    "description": "Simplified educational content. Texts marked “Not verified” have not yet been reviewed by a person against the cited sources.",
+    "strokesLabel": "The four strokes, in order",
+    "parts": "What each component does",
+    "referencesLabel": "References cited in this section",
+    "empty": "The package declares no engine content to explain."
   },
   "explore": {
     "eyebrow": "Explorer",

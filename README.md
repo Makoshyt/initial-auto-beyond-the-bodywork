@@ -555,13 +555,14 @@ and `features/garage/garageIndex.test.ts`.
 ### Vehicle page and technical sheet (`/garage/:vehicleId`)
 
 The vehicle page shows the localized name, a visible demonstration notice and the identity fields
-(manufacturer, model, generation, version, years). It then has four sections:
+(manufacturer, model, generation, version, years). It then has five sections:
 
 - **History:** always flagged *Not verified*, because IVF 0.1 has no source field for it. It links
   to the reference list.
 - **Specifications:** shown as `SpecRow` items with value, unit, numbered source (`[n] title`) and
   status badge. Unverified badges are buttons with an accessible tooltip (`StatusTooltip`) that
   explains the status. A value is never shown as verified without a cited source.
+- **How it works:** engine concepts and component functions (see below).
 - **References:** numbered in manifest order.
 - **Credits and licenses:** one entry per asset, with SPDX license, holder, attribution and path.
 
@@ -570,6 +571,23 @@ loading and repository errors each have their own state. The view model is built
 function (`features/vehicle/technicalSheet.ts`). Tests: `pages/VehiclePage.test.tsx` (includes
 axe-core checks in en and pt-BR and with the tooltip open) and
 `features/vehicle/technicalSheet.test.ts`.
+
+### Educational content ("How it works")
+
+`features/education/HowItWorksSection.tsx` appears on the vehicle page and in the explorer side panel,
+with or without WebGL. It explains the four-stroke Otto cycle, the 16-valve DOHC layout and what each
+engine component does, in English and Brazilian Portuguese. Every topic and component shows its
+verification status and its sources, numbered as in the manifest reference list.
+
+- The general concepts are in `features/education/engineContent.ts` and cite references by manifest
+  id. A topic is shown only when the package declares what it explains: a `four-stroke-cycle`
+  animation, or DOHC with four cylinders and four valves per cylinder.
+- The function of each component comes from the package. Components with the same text, status and
+  sources, such as the four pistons, share one entry.
+- All of this content is currently *Not verified*. Change a status to `verified` only after a person
+  has checked the text, in both languages, against the cited source.
+
+Tests: `features/education/*.test.ts(x)`.
 
 ## License
 
