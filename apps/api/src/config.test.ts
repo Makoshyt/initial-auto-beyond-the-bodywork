@@ -11,6 +11,7 @@ describe("loadConfig", () => {
       port: 3000,
       host: "127.0.0.1",
       logLevel: "info",
+      rateLimitMax: 100,
     });
   });
 
@@ -50,6 +51,14 @@ describe("loadConfig", () => {
 
   it.each(["abc", "0", "-1", "3000.5", "65536"])("rejects PORT=%s", (port) => {
     expect(() => loadConfig({ DATABASE_URL: DB, PORT: port })).toThrow(/PORT/);
+  });
+
+  it("reads RATE_LIMIT_MAX", () => {
+    expect(loadConfig({ DATABASE_URL: DB, RATE_LIMIT_MAX: "250" }).rateLimitMax).toBe(250);
+  });
+
+  it.each(["0", "-5", "1.5", "many", "1000001"])("rejects RATE_LIMIT_MAX=%s", (max) => {
+    expect(() => loadConfig({ DATABASE_URL: DB, RATE_LIMIT_MAX: max })).toThrow(/RATE_LIMIT_MAX/);
   });
 
   it("never echoes DATABASE_URL (it contains credentials)", () => {

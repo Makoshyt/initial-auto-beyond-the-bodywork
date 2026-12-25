@@ -6,14 +6,18 @@
  * `server.ts` calls it with the validated environment and PostgreSQL repositories.
  *
  * Domain modules (manufacturers, vehicles, components, references) are mounted under
- * `/api/v1`; `/health` stays outside the versioned prefix. Errors are answered as RFC 9457 `application/problem+json`.
+ * `/api/v1`; `/health` stays outside the versioned prefix. Errors are answered as RFC 9457
+ * `application/problem+json` and never carry a stack trace, in any environment.
+ * Every route, including the 404 handler, has security headers and a per-IP rate limit.
  * Logs are structured (pino) and never contain headers, cookies, client IPs, query
  * strings or connection data.
  */
 import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { createPgRepositories, type Repositories } from "./catalog/repositories.js";
-import type { AppConfig } from "./config.js";
+import { DEFAULT_RATE_LIMIT_MAX, type AppConfig } from "./config.js";
 import { componentRoutes } from "./modules/components/routes.js";
 import { ComponentService } from "./modules/components/service.js";
 import { healthRoutes } from "./modules/health/routes.js";
@@ -94,6 +98,21 @@ export function buildApp(config: AppConfig, options: BuildAppOptions = {}): Fast
     trustProxy: false,
     // The catalog is read-only: requests never need a large body.
     bodyLimit: 16 * 1024,
+    // URLs the router refuses (malformed escapes, oversized parameters) never reach the
+    // hooks or the error handler, so the problem document and nosniff are set here. The
+    // URL is not echoed: it may not be a valid `instance` reference.
+    frameworkErrors: (error, _request, reply) => {
+      const clientError = (error.statusCode ?? 500) < 500;
+      void reply
+        .code(clientError ? 400 : 500)
+        .header("x-content-type-options", "nosniff")
+        .type(PROBLEM_CONTENT_TYPE)
+        .send(
+          clientError
+            ? problem(400, "The request URL is malformed or has a parameter that is too long.")
+            : problem(500, "An unexpected error occurred."),
+        );
+    },
     ajv: {
       customOptions: {
         // Unknown parameters are rejected (400) instead of silently dropped.
@@ -133,12 +152,38 @@ export function buildApp(config: AppConfig, options: BuildAppOptions = {}): Fast
     return sendProblem(reply, request, problem(500, "An unexpected error occurred."));
   });
 
-  app.setNotFoundHandler((request, reply) => sendProblem(reply, request, problem(404, "No resource matches this path.")));
+  app.setNotFoundHandler(
+    {
+      // The plugin only covers declared routes; unknown paths share the same counter here.
+      preHandler: async (request, reply) => {
+        await app.rateLimit().call(app, request, reply);
+      },
+    },
+    (request, reply) => sendProblem(reply, request, problem(404, "No resource matches this path.")),
+  );
 
+  // Order matters: helmet and CORS run first so that 429 answers also carry their headers.
+  void app.register(helmet, {
+    // The API only serves data: nothing in a response may load resources or be framed.
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+    },
+  });
   void app.register(cors, {
     // Exact allow-list from CORS_ORIGINS; an empty list disables CORS headers entirely.
     origin: config.corsOrigins.length > 0 ? config.corsOrigins : false,
     methods: ["GET", "HEAD", "OPTIONS"],
+    allowedHeaders: ["Accept", "Content-Type"],
+    exposedHeaders: ["Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"],
+    maxAge: 600,
+    // Strict mode answers incomplete preflights with text/plain, outside the error contract.
+    strictPreflight: false,
+  });
+  // In-memory counters, keyed by the socket address (trustProxy is off).
+  void app.register(rateLimit, {
+    max: config.rateLimitMax ?? DEFAULT_RATE_LIMIT_MAX,
+    timeWindow: 60_000,
   });
 
   const services = {

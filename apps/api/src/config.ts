@@ -8,6 +8,7 @@
  * | PORT          | no       | `3000`                  | integer 1–65535                           |
  * | HOST          | no       | `127.0.0.1`             | non-empty host name or address            |
  * | LOG_LEVEL     | no       | `info`                  | fatal, error, warn, info, debug, trace, silent |
+ * | RATE_LIMIT_MAX | no      | `100`                   | requests per minute per IP, integer 1–1000000 |
  *
  * Error messages name the variable and the rule but never echo the value, so a
  * misconfigured DATABASE_URL (which contains credentials) never reaches the logs.
@@ -17,6 +18,9 @@ export type LogLevel = (typeof LOG_LEVELS)[number];
 
 export const DEFAULT_CORS_ORIGINS = ["http://localhost:5173"] as const;
 
+export const DEFAULT_RATE_LIMIT_MAX = 100;
+const RATE_LIMIT_CEILING = 1_000_000;
+
 export interface AppConfig {
   /** Connection string; optional only for apps built with injected repositories (tests). */
   databaseUrl?: string | undefined;
@@ -25,6 +29,8 @@ export interface AppConfig {
   port: number;
   host: string;
   logLevel: LogLevel;
+  /** Requests per minute per client IP; `DEFAULT_RATE_LIMIT_MAX` when absent. */
+  rateLimitMax?: number | undefined;
 }
 
 export class ConfigError extends Error {
@@ -96,6 +102,15 @@ export function loadConfig(env: Env = process.env): AppConfig {
     else problems.push(`LOG_LEVEL must be one of: ${LOG_LEVELS.join(", ")}`);
   }
 
+  let rateLimitMax = DEFAULT_RATE_LIMIT_MAX;
+  const rawLimit = present(env["RATE_LIMIT_MAX"]);
+  if (rawLimit !== undefined) {
+    rateLimitMax = /^\d{1,7}$/.test(rawLimit) ? Number(rawLimit) : Number.NaN;
+    if (!Number.isInteger(rateLimitMax) || rateLimitMax < 1 || rateLimitMax > RATE_LIMIT_CEILING) {
+      problems.push(`RATE_LIMIT_MAX must be an integer between 1 and ${RATE_LIMIT_CEILING}`);
+    }
+  }
+
   if (problems.length > 0) throw new ConfigError(problems);
-  return { databaseUrl, corsOrigins, port, host, logLevel };
+  return { databaseUrl, corsOrigins, port, host, logLevel, rateLimitMax };
 }

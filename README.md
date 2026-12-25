@@ -171,8 +171,13 @@ relation without status is written as `unverified`. Packages imported before mig
 `404` there until `npm run db:seed` runs again.
 
 `limit` defaults to 20 (max 50). Invalid parameters (or unknown ones) return `400`, missing
-resources `404`, unexpected failures a generic `500`; all errors are RFC 9457
-`application/problem+json`.
+resources `404`, too many requests `429` (with `Retry-After`), unexpected failures a generic `500`
+without internal details; all errors are RFC 9457 `application/problem+json`.
+
+Responses have security headers (`@fastify/helmet`; the CSP is `default-src 'none'`), except that
+malformed URLs, refused before routing, only get `X-Content-Type-Options`. CORS only answers the exact origins of `CORS_ORIGINS`, without credentials. The rate limit is counted in
+memory per socket address: counters are not shared between processes, and `X-Forwarded-For` is
+ignored, so behind a reverse proxy all clients share one counter.
 
 Configuration comes only from environment variables (validated in `config.ts`; values are
 never echoed in errors):
@@ -184,6 +189,7 @@ never echoed in errors):
 | `PORT` | `3000` | |
 | `HOST` | `127.0.0.1` | use `0.0.0.0` inside containers |
 | `LOG_LEVEL` | `info` | `fatal`…`trace`, `silent` |
+| `RATE_LIMIT_MAX` | `100` | requests per minute per IP, integer 1–1000000 |
 
 ```bash
 DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run dev:api
@@ -192,7 +198,7 @@ DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run dev:api
 Logs are structured JSON (pino) with only method, path (no query string), status and timing:
 no headers, cookies, client IPs or connection data. Tests build the app with
 `buildApp(config, { repositories: createMemoryRepositories([manifest]) })` and `app.inject()`,
-without database or network. OpenAPI and rate limiting are delivered in the next tasks of phase E5.
+without database or network. OpenAPI is delivered in a next task of phase E5.
 
 ### Database migrations
 
