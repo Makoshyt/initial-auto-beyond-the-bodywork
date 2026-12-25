@@ -39,6 +39,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { palette } from "../../../design/tokens";
+import { crankSliderPose, type CrankSliderPose } from "../engineKinematics";
 
 /** Id used in the IVF asset path `procedural:ae86-demo`. */
 export const AE86_DEMO_PROCEDURAL_ID = "ae86-demo";
@@ -113,34 +114,8 @@ const ENGINE = AE86_DEMO_ENGINE;
 /** Block deck height above the crank axis (piston crown at TDC). */
 const DECK = ENGINE.crankRadius + ENGINE.rodLength + ENGINE.crownHeight;
 
-export interface CrankSliderPose {
-  /** Wrist-pin height above the crank axis. */
-  pinY: number;
-  /** Crankpin position (x, y) relative to the crank axis. */
-  crankpin: readonly [number, number];
-  /** Rod rotation about Z (rad) so its local +Y points from crankpin to wrist pin. */
-  rodAngle: number;
-  /** Crankshaft node rotation about Z (rad) for this crank angle. */
-  crankRotationZ: number;
-}
-
-/**
- * Slider-crank kinematics (pure). `theta` is the crankpin angle measured from top dead
- * centre (+Y); the crankpin sits at (r·sinθ, r·cosθ). Educational, not a physical model.
- */
-export function crankSliderPose(theta: number, crankRadius: number, rodLength: number): CrankSliderPose {
-  if (![theta, crankRadius, rodLength].every(Number.isFinite) || crankRadius <= 0 || rodLength <= crankRadius) {
-    throw new RangeError("crankSliderPose requires finite theta and 0 < crankRadius < rodLength");
-  }
-  const sx = crankRadius * Math.sin(theta);
-  const cy = crankRadius * Math.cos(theta);
-  return {
-    pinY: cy + Math.sqrt(rodLength * rodLength - sx * sx),
-    crankpin: [sx, cy],
-    rodAngle: Math.asin(sx / rodLength),
-    crankRotationZ: -theta,
-  };
-}
+// The slider-crank maths lives in the Three.js-free kinematics module.
+export { crankSliderPose, type CrankSliderPose };
 
 export type Ae86DemoMaterialKey =
   | "paint"

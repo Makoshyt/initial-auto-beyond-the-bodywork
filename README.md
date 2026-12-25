@@ -403,6 +403,17 @@ for about 0.6 s, or instantly under `prefers-reduced-motion`.
 "Restore" resets the explorer to its initial state. Tests: `articulation.test.ts`,
 `ArticulationControls.test.tsx`, `viewer/articulator.test.ts`.
 
+### Engine kinematics
+
+`features/explorer/engineKinematics.ts` (pure, no Three.js) computes the four-stroke cycle from
+the crank angle: piston position `x(θ) = r·cosθ + √(l² − r²·sin²θ)`, rod angle, stroke of each
+cylinder over 720° following the firing order (1-3-4-2 in the demo package) and normalised valve
+lift. `getEngineParams(manifest)` reads the `four-stroke-cycle` animation and
+`getEngineState(theta, params)` returns the whole mechanism. This is **educational, not a
+physical simulation**: the dimensions are demonstrative proportions and the cam is a simplified
+sine curve without valve overlap. The module is not connected to the viewer yet.
+Tests: `engineKinematics.test.ts` (absolute tolerance 1e-9).
+
 ### Resource disposal and WebGL context loss
 
 `viewer/dispose.ts` exports `disposeObject3D(root)`, which walks an object tree and disposes
