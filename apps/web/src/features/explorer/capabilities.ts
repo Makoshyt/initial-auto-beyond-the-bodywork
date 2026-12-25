@@ -64,6 +64,8 @@ export interface AnimationCapability {
 export interface ExplorerCapabilities {
   /** Supported modes, in toolbar order (`EXPLORER_MODES`). */
   modes: ExplorerMode[];
+  /** Components of the system behind each system-driven mode (absent when it has none). */
+  modeComponentIds: Partial<Record<ExplorerMode, string[]>>;
   /** Boolean view of every capability key. */
   supports: Record<CapabilityKey, boolean>;
   /** Hood components with a valid `open` hinge. */
@@ -144,6 +146,7 @@ function isSupportedAnimationType(type: unknown): type is SupportedAnimationType
 export function emptyCapabilities(): ExplorerCapabilities {
   return {
     modes: [],
+    modeComponentIds: {},
     supports: Object.fromEntries(CAPABILITY_KEYS.map((k) => [k, false])) as Record<CapabilityKey, boolean>,
     hoodIds: [],
     doorIds: [],
@@ -171,7 +174,7 @@ export function getCapabilities(manifest: CapabilitySource | null | undefined): 
     }
   }
 
-  const kindsWithComponents = new Set<string>();
+  const idsByKind = new Map<string, string[]>();
   const componentIds = new Set<string>();
 
   for (const component of asArray(manifest.components)) {
@@ -181,7 +184,7 @@ export function getCapabilities(manifest: CapabilitySource | null | undefined): 
     if (kind === undefined) continue;
     const id = component.id;
     componentIds.add(id);
-    kindsWithComponents.add(kind);
+    idsByKind.set(kind, [...(idsByKind.get(kind) ?? []), id]);
 
     const offset = component.explodeOffset;
     if (isFiniteVec3(offset) && offset.some((n) => n !== 0)) caps.explodableIds.push(id);
@@ -216,7 +219,9 @@ export function getCapabilities(manifest: CapabilitySource | null | undefined): 
 
   const s = caps.supports;
   for (const [mode, kind] of SYSTEM_MODES) {
-    s[mode as CapabilityKey] = kindsWithComponents.has(kind);
+    const ids = idsByKind.get(kind);
+    s[mode as CapabilityKey] = ids !== undefined;
+    if (ids) caps.modeComponentIds[mode] = ids;
   }
   s.exploded = caps.explodableIds.length > 0;
   s.openHood = caps.hoodIds.length > 0;

@@ -38,7 +38,10 @@ export interface ExplorerSnapshot {
 }
 
 export interface ExplorerActions {
+  /** Changes only the mode; use `applyView(getModeView(…))` (modes.ts) to enter one. */
   setMode: (mode: ExplorerMode) => void;
+  /** Replaces the whole state at once (sanitized like the initial state). */
+  applyView: (view: ExplorerSnapshot) => void;
   select: (id: string | null) => void;
   /** Isolate the given ids (replaces the current isolation). Empty list clears it. */
   isolate: (ids: readonly string[]) => void;
@@ -118,6 +121,7 @@ function explorerInitializer(overrides?: Partial<ExplorerSnapshot>) {
     setMode: (mode) => {
       if (isMode(mode)) set({ mode });
     },
+    applyView: (view) => set(buildInitial(view)),
     select: (id) => set({ selectedId: isValidId(id) ? id : null }),
     isolate: (ids) => set({ isolatedIds: [...new Set(ids.filter(isValidId))] }),
     toggleIsolated: (id) => {

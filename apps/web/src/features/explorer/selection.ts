@@ -117,6 +117,11 @@ export interface VisualContext {
   /** Body components (hidden when the store says the body is not visible). */
   bodyIds?: ReadonlySet<string> | readonly string[];
   isolationStyle?: IsolationStyle;
+  /**
+   * Parts the current mode is about (modes.ts); the others are dimmed. An isolation takes
+   * over, and a selected part is never dimmed by the focus.
+   */
+  focusIds?: ReadonlySet<string> | null;
 }
 
 function hasId(collection: ReadonlySet<string> | readonly string[] | undefined, id: string): boolean {
@@ -136,6 +141,7 @@ export function componentVisual(
     return context.isolationStyle === "hide" ? "hidden" : "dimmed";
   }
   if (state.selectedId === id) return "selected";
+  if (!isolating && context.focusIds && !context.focusIds.has(id)) return "dimmed";
   if (context.hoveredId != null && context.hoveredId === id) return "hovered";
   return "normal";
 }

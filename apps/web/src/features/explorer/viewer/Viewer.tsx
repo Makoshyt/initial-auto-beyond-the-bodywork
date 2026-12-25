@@ -6,6 +6,7 @@
  *   (camera transition, OrbitControls interaction, model load, engine animation playing).
  * - In Engine mode, packages with a four-stroke animation show the "educational
  *   animation" notice over the canvas for as long as the animation is active.
+ * - System modes (Engine, Transmission…) dim the parts of the other systems (modes.ts).
  * - Adaptive DPR in [1, 2] driven by drei's PerformanceMonitor (see quality.ts).
  * - Camera presets come from the IVF manifest; the active one follows `cameraId`
  *   and `mode` (explorer store by default) with a smooth transition, instant under
@@ -19,6 +20,7 @@ import { Canvas } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type CapabilitySource, getCapabilities } from "../capabilities";
+import { getModeFocus } from "../modes";
 import { buildNodeIndex, computeVisuals, type IsolationStyle, type SelectableComponentSource } from "../selection";
 import { type ExplorerMode, useExplorerStore } from "../store";
 import { useEscapeClearsSelection, useFineHover } from "../useSelectionInput";
@@ -110,14 +112,17 @@ export default function Viewer({
   const selectableIds = useMemo(() => new Set(caps.selectableIds), [caps]);
   const bodyIds = useMemo(() => new Set(caps.bodyIds), [caps]);
   const componentIds = useMemo(() => [...new Set(index.values())], [index]);
+  const activeMode = mode === undefined ? storeMode : mode;
+  const focusIds = useMemo(() => getModeFocus(activeMode, caps), [activeMode, caps]);
   const visuals = useMemo(
     () =>
       computeVisuals({ selectedId, isolatedIds, bodyVisible }, componentIds, {
         hoveredId: hoverEnabled ? hoveredId : null,
         bodyIds,
         isolationStyle,
+        focusIds,
       }),
-    [selectedId, isolatedIds, bodyVisible, componentIds, hoverEnabled, hoveredId, bodyIds, isolationStyle],
+    [selectedId, isolatedIds, bodyVisible, componentIds, hoverEnabled, hoveredId, bodyIds, isolationStyle, focusIds],
   );
   const selection = useMemo<SceneSelection | undefined>(
     () =>
@@ -128,7 +133,6 @@ export default function Viewer({
   );
   const explode = useExplorerStore((s) => s.explode);
   const openings = useExplorerStore((s) => s.openings);
-  const activeMode = mode === undefined ? storeMode : mode;
   const engineAnimation = useMemo(
     () =>
       getEngineAnimation({
@@ -149,8 +153,8 @@ export default function Viewer({
   );
   const engine = activeMode === "engine" && engineAnimation ? engineAnimation : undefined;
   const articulation = useMemo<SceneArticulation | undefined>(
-    () => (parts.length === 0 ? undefined : { parts, explode, openings, engine }),
-    [parts, explode, openings, engine],
+    () => (parts.length === 0 ? undefined : { parts, explode, openings, engine, mode: activeMode }),
+    [parts, explode, openings, engine, activeMode],
   );
   const prefersReduced = useReducedMotion();
   const reduced = reducedMotion ?? prefersReduced;

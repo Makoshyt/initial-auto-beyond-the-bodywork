@@ -29,6 +29,8 @@ export interface ComponentListProps {
   includeAll?: boolean | undefined;
   /** Show the isolate toggles (default true; meaningless without the 3D view). */
   showIsolation?: boolean | undefined;
+  /** Systems listed first (the ones the current mode is about); the rest keep their order. */
+  leadSystemIds?: ReadonlySet<string> | undefined;
 }
 
 interface Group {
@@ -46,6 +48,7 @@ export function ComponentList({
   className,
   includeAll = false,
   showIsolation = true,
+  leadSystemIds,
 }: ComponentListProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? i18n.language;
@@ -76,8 +79,9 @@ export function ComponentList({
         isolatable: showIsolation && isolatable.has(component.id),
       });
     }
-    return [...bySystem.values()].filter((group) => group.items.length > 0);
-  }, [systems, components, language, includeAll, showIsolation]);
+    const rank = (group: Group) => (leadSystemIds?.has(group.systemId) ? 0 : 1);
+    return [...bySystem.values()].filter((group) => group.items.length > 0).sort((a, b) => rank(a) - rank(b));
+  }, [systems, components, language, includeAll, showIsolation, leadSystemIds]);
 
   const names = useMemo(() => new Map(groups.flatMap((g) => g.items.map((i) => [i.id, i.name] as const))), [groups]);
   const selectedName = selectedId ? names.get(selectedId) : undefined;

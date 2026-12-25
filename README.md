@@ -396,12 +396,31 @@ offset, factor)` returns `base + offset × factor` with the factor clamped to 0.
 rotate a node about the IVF `open` hinge (`pivot`, `axis`, `angleDeg × factor`). The hinge is
 applied first and the explode offset second. `viewer/articulator.ts` captures each moving node's
 rest transform once and recomputes every pose from it, so factor 0 (and unmount) restores the
-original transform exactly. The explode factor follows the slider immediately. Openings animate
-for about 0.6 s, or instantly under `prefers-reduced-motion`.
+original transform exactly. The explode factor follows the slider immediately; only a mode change
+animates it (about 0.9 s). Openings animate for about 0.6 s. Both are instant under
+`prefers-reduced-motion`.
 `features/explorer/ArticulationControls.tsx` provides a labelled range slider (0..1) plus
 "Hide body", "Open hood" and "Open doors" toggles, each shown only when the package declares it.
-"Restore" resets the explorer to its initial state. Tests: `articulation.test.ts`,
+"Restore" returns to the view the package opens with. Tests: `articulation.test.ts`,
 `ArticulationControls.test.tsx`, `viewer/articulator.test.ts`.
+
+### Exploration modes
+
+`features/explorer/modes.ts` (pure) defines what each mode shows when it is entered:
+
+| Mode | View |
+| --- | --- |
+| Exterior | The assembled car: body visible, everything closed, no selection or isolation. |
+| Engine, Transmission, Suspension, Brakes | The body is hidden (if the package allows it) and parts of other systems are dimmed. |
+| Exploded view | Fully exploded, with the slider and the component list next to it. The body is hidden when other parts explode too. |
+
+The viewer moves to the camera the package declares for the mode, or to its first camera when there
+is none. The component list puts the systems of the mode first. The user can then change
+anything: "Hide body" brings the body back, isolating a part replaces the dimming, and a part
+selected from the list is never dimmed by the mode. Transmission, Suspension and Brakes need no
+extra code: they appear as soon as a package declares components in a system of that kind. Tests:
+`modes.test.ts`, `viewer/Scene.engine.test.tsx`, `viewer/Viewer.test.tsx`,
+`pages/ExplorePage.test.tsx`.
 
 ### Engine kinematics
 

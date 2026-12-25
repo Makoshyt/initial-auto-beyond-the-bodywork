@@ -5,8 +5,8 @@
  *   explode offsets).
  * - Toggles to hide the body, open the hood and open the doors (only when the package
  *   declares them: `hide` on body components, `open` hinges on hood/door components).
- * - "Restore" puts the explorer back in its initial state (assembled, closed, body
- *   visible, no selection/isolation, default camera).
+ * - "Restore" puts the explorer back in the view the package opens with (assembled,
+ *   closed, no selection/isolation, default camera, first supported mode).
  *
  * State lives in the explorer store shared with the 3D viewer. No Three.js import.
  */
@@ -15,7 +15,8 @@ import { useTranslation } from "react-i18next";
 import { buttonClasses } from "../../components/ui/Button";
 import { allOpen, EXPLODE_STEP, toggledGroupOpenings } from "./articulation";
 import { type CapabilitySource, getCapabilities } from "./capabilities";
-import { DEFAULT_EXPLORER_STATE, useExplorerStore } from "./store";
+import { getHomeView } from "./modes";
+import { useExplorerStore } from "./store";
 
 export interface ArticulationControlsProps {
   systems?: CapabilitySource["systems"] | undefined;
@@ -40,7 +41,7 @@ export function ArticulationControls({ systems, components, className }: Articul
   const setExplode = useExplorerStore((s) => s.setExplode);
   const setOpening = useExplorerStore((s) => s.setOpening);
   const toggleBody = useExplorerStore((s) => s.toggleBody);
-  const reset = useExplorerStore((s) => s.reset);
+  const applyView = useExplorerStore((s) => s.applyView);
   const isolatedCount = useExplorerStore((s) => s.isolatedIds.length);
   const selectedId = useExplorerStore((s) => s.selectedId);
   const mode = useExplorerStore((s) => s.mode);
@@ -51,19 +52,20 @@ export function ArticulationControls({ systems, components, className }: Articul
     [systems, components],
   );
   const { supports, hoodIds, doorIds } = caps;
+  const home = useMemo(() => getHomeView(caps), [caps]);
 
   const hoodOpen = allOpen(openings, hoodIds);
   const doorsOpen = allOpen(openings, doorIds);
   const percent = Math.round(explode * 100);
   const anyOpening = Object.values(openings).some((v) => v > 0);
   const pristine =
-    explode === 0 &&
+    explode === home.explode &&
     !anyOpening &&
-    bodyVisible &&
+    bodyVisible === home.bodyVisible &&
     isolatedCount === 0 &&
     selectedId === null &&
-    mode === DEFAULT_EXPLORER_STATE.mode &&
-    cameraId === DEFAULT_EXPLORER_STATE.cameraId;
+    mode === home.mode &&
+    cameraId === home.cameraId;
 
   const toggleGroup = (ids: readonly string[]) => {
     for (const [id, value] of Object.entries(toggledGroupOpenings(openings, ids))) setOpening(id, value);
@@ -129,7 +131,7 @@ export function ArticulationControls({ systems, components, className }: Articul
           type="button"
           className={buttonClasses("outline", "px-3 py-2")}
           disabled={pristine}
-          onClick={reset}
+          onClick={() => applyView(home)}
         >
           {t("explore.controls.restore")}
         </button>

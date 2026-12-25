@@ -26,6 +26,7 @@ import { getEngineAnimation } from "../features/explorer/engineAnimation";
 import { EngineAnimationControls } from "../features/explorer/EngineAnimationControls";
 import { ExplorerFallback } from "../features/explorer/ExplorerFallback";
 import { localizeText } from "../features/explorer/localize";
+import { getHomeView, getLeadSystemIds } from "../features/explorer/modes";
 import { ModeToolbar } from "../features/explorer/ModeToolbar";
 import { chooseExplorerView, readLitePreference, writeLitePreference } from "../features/explorer/renderMode";
 import { useExplorerStore } from "../features/explorer/store";
@@ -124,16 +125,18 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
   const exitLite = useCallback(() => setLite(false), [setLite]);
   const engineAnimation = useMemo(() => getEngineAnimation(manifest), [manifest]);
   const mode = useExplorerStore((s) => s.mode);
-  const setMode = useExplorerStore((s) => s.setMode);
+  const applyView = useExplorerStore((s) => s.applyView);
   const reset = useExplorerStore((s) => s.reset);
+  const leadSystemIds = useMemo(
+    () => getLeadSystemIds(mode, capabilities, manifest.components),
+    [mode, capabilities, manifest],
+  );
 
   // Fresh explorer state per vehicle; start in the first supported mode.
   useEffect(() => {
-    reset();
-    const first = capabilities.modes[0];
-    if (first) setMode(first);
+    applyView(getHomeView(capabilities));
     return () => reset();
-  }, [vehicleId, capabilities, reset, setMode]);
+  }, [vehicleId, capabilities, reset, applyView]);
 
   const title = t("explore.title", { vehicleId });
   const name = localizeText(manifest.name, language) || `${manifest.vehicle.manufacturer} ${manifest.vehicle.model}`;
@@ -162,7 +165,7 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
               />
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
-              <ModeToolbar modes={capabilities.modes} className="pointer-events-auto" />
+              <ModeToolbar capabilities={capabilities} className="pointer-events-auto" />
             </div>
           </>
         ) : (
@@ -203,7 +206,9 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
         ) : null}
         <ArticulationControls systems={manifest.systems} components={manifest.components} />
         {/* In the fallback the component list lives in ExplorerFallback (one list only). */}
-        {view.kind === "viewer" ? <ComponentList systems={manifest.systems} components={manifest.components} /> : null}
+        {view.kind === "viewer" ? (
+          <ComponentList systems={manifest.systems} components={manifest.components} leadSystemIds={leadSystemIds} />
+        ) : null}
       </aside>
     </section>
   );

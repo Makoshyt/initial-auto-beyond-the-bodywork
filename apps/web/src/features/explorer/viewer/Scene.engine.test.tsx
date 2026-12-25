@@ -79,6 +79,60 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("explosion when the mode changes", () => {
+  const PISTON = "Engine_Piston_1";
+  const OFFSET = 0.45;
+  const view = (mode: "exterior" | "exploded", explode: number, reducedMotion = false, openings = {}) => (
+    <ViewerModelNode
+      assetPath="procedural:ae86-demo"
+      reducedMotion={reducedMotion}
+      articulation={{ parts, explode, openings, mode }}
+    />
+  );
+  const height = () => node(PISTON).position.y;
+
+  it("travels smoothly to the target and back, then stops requesting frames", () => {
+    const { rerender } = render(view("exterior", 0));
+    const rest = height();
+    rerender(view("exploded", 1));
+    expect(height()).toBe(rest);
+    expect(frame()).toBe(1);
+    expect(height()).toBeGreaterThan(rest);
+    expect(height()).toBeLessThan(rest + OFFSET);
+
+    // An unrelated update does not cut the transition short.
+    rerender(view("exploded", 1, false, { hood: 1 }));
+    expect(height()).toBeLessThan(rest + OFFSET);
+
+    for (let i = 0; i < 40; i++) frame();
+    expect(height()).toBeCloseTo(rest + OFFSET, 9);
+    expect(frame()).toBe(0);
+
+    rerender(view("exterior", 0));
+    for (let i = 0; i < 40; i++) frame();
+    expect(height()).toBe(rest);
+    expect(frame()).toBe(0);
+  });
+
+  it("follows the slider immediately, even during a transition", () => {
+    const { rerender } = render(view("exterior", 0));
+    const rest = height();
+    rerender(view("exploded", 1));
+    frame();
+    rerender(view("exploded", 0.5));
+    expect(height()).toBeCloseTo(rest + OFFSET / 2, 9);
+    expect(frame()).toBe(0);
+  });
+
+  it("is instant under reduced motion", () => {
+    const { rerender } = render(view("exterior", 0, true));
+    const rest = height();
+    rerender(view("exploded", 1, true));
+    expect(height()).toBeCloseTo(rest + OFFSET, 9);
+    expect(frame()).toBe(0);
+  });
+});
+
 describe("engine animation in the scene", () => {
   it("requests frames only while playing", () => {
     render(element(true));

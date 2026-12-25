@@ -115,6 +115,38 @@ describe("ExplorePage with WebGL", () => {
     expect(useExplorerStore.getState().cameraId).toBeNull();
   });
 
+  it("applies the view of each mode and restores the car in Exterior", async () => {
+    const user = userEvent.setup();
+    await renderExplorer();
+    const toolbar = screen.getByRole("toolbar", { name: "Exploration modes" });
+    const enter = (name: string) => user.click(within(toolbar).getByRole("button", { name }));
+    const firstSystem = () =>
+      within(screen.getByTestId("component-list")).getAllByRole("heading", { level: 3 })[0]?.textContent;
+    const systemName = (id: string) => manifest.systems.find((s) => s.id === id)!.name.en;
+    expect(firstSystem()).toBe(systemName("body"));
+
+    await enter("Engine");
+    expect(useExplorerStore.getState()).toMatchObject({ mode: "engine", bodyVisible: false, explode: 0 });
+    expect(screen.getByRole("button", { name: "Hide body" })).toHaveAttribute("aria-pressed", "true");
+    expect(firstSystem()).toBe(systemName("engine"));
+
+    await enter("Exploded view");
+    expect(useExplorerStore.getState()).toMatchObject({ mode: "exploded", explode: 1 });
+    expect(screen.getByRole("slider", { name: "Exploded view" })).toHaveValue("1");
+    expect(firstSystem()).toBe(systemName("wheels"));
+
+    act(() => useExplorerStore.getState().isolate(["crankshaft"]));
+    await enter("Exterior");
+    expect(useExplorerStore.getState()).toMatchObject({
+      mode: "exterior",
+      bodyVisible: true,
+      explode: 0,
+      isolatedIds: [],
+      openings: {},
+    });
+    expect(screen.getByRole("button", { name: "Restore" })).toBeDisabled();
+  });
+
   it("shows the engine animation controls only in Engine mode with the 3D view", async () => {
     const user = userEvent.setup();
     await renderExplorer();

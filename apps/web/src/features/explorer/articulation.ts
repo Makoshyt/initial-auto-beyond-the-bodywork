@@ -52,6 +52,12 @@ export interface PartMotion {
 /** Default speed of the opening animation (opening factor per second ≈ 0.6 s full travel). */
 export const OPENING_RATE_PER_SECOND = 1.6;
 
+/**
+ * Speed of the explosion when a mode changes (factor per second): full travel takes about
+ * as long as the camera transition (0.9 s). The slider itself is applied immediately.
+ */
+export const EXPLODE_RATE_PER_SECOND = 1.1;
+
 /** Slider step of the exploded view (0..1). */
 export const EXPLODE_STEP = 0.01;
 

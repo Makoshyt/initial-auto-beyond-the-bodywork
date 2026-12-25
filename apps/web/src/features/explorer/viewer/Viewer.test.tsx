@@ -274,6 +274,15 @@ describe("Viewer selection, highlight and isolation", () => {
     expect(selection().visuals.get("engine-block")).toBe("normal");
   });
 
+  it("dims the parts of other systems in Engine mode and restores them in Exterior", () => {
+    renderWithParts();
+    act(() => useExplorerStore.getState().setMode("engine"));
+    expect(selection().visuals.get("crankshaft")).toBe("normal");
+    expect(selection().visuals.get("wheel-front-left")).toBe("dimmed");
+    act(() => useExplorerStore.getState().setMode("exterior"));
+    expect([...selection().visuals.values()].every((v: string) => v === "normal")).toBe(true);
+  });
+
   it("can hide instead of dim the non-isolated parts", () => {
     render(
       <Viewer

@@ -12,8 +12,15 @@ import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Camera, PerspectiveCamera } from "three";
 import { palette } from "../../../design/tokens";
-import { type ArticulatedPart, OPENING_RATE_PER_SECOND, stepOpenings } from "../articulation";
+import {
+  approach,
+  type ArticulatedPart,
+  EXPLODE_RATE_PER_SECOND,
+  OPENING_RATE_PER_SECOND,
+  stepOpenings,
+} from "../articulation";
 import { computeEngineMotions, type EngineAnimation, useEnginePlaybackStore } from "../engineAnimation";
+import { clamp01, type ExplorerMode } from "../store";
 import { type ArticulationController, createArticulationController } from "./articulator";
 import { type ComponentVisual, isClickGesture, isVisualPickable, type PickHit, pickComponent } from "../selection";
 import { createHighlightController, type HighlightController } from "./highlight";
@@ -96,8 +103,13 @@ export function ViewerModelNode({
 export interface SceneArticulation {
   /** Parts that move (explode offset and/or open hinge declared by the package). */
   parts: readonly ArticulatedPart[];
-  /** Explode factor 0..1 (applied immediately: it follows the slider). */
+  /**
+   * Explode factor 0..1. Applied immediately (it follows the slider), except when it
+   * changes together with `mode`: then it travels smoothly unless reduced motion.
+   */
   explode: number;
+  /** Active explorer mode, only used to recognise a mode change. */
+  mode?: ExplorerMode | null | undefined;
   /** Target opening factor 0..1 by component id (animated unless reduced motion). */
   openings: Readonly<Record<string, number>>;
   /**
@@ -108,10 +120,10 @@ export interface SceneArticulation {
 }
 
 /**
- * Moves the model nodes: explode offsets follow the slider immediately; openings
- * travel smoothly towards the store values (instantly under reduced motion); the engine
- * animation follows the playback store. With `frameloop="demand"`, frames are requested
- * only while an opening is moving or the engine is playing.
+ * Moves the model nodes: explode offsets follow the slider immediately; openings, and
+ * the explosion when the mode changes, travel smoothly towards the store values
+ * (instantly under reduced motion); the engine animation follows the playback store.
+ * With `frameloop="demand"`, frames are requested only while something is moving.
  * The controller restores every node to its rest transform when it is disposed.
  */
 function useArticulation(
@@ -123,18 +135,20 @@ function useArticulation(
   const parts = articulation?.parts;
   const [controller, setController] = useState<ArticulationController | null>(null);
   const displayed = useRef<Record<string, number>>({});
+  const displayedExplode = useRef(0);
   const target = useRef<{
     explode: number;
     openings: Readonly<Record<string, number>>;
     reduced: boolean;
     engine: EngineAnimation | undefined;
-  }>({ explode: 0, openings: {}, reduced: reducedMotion, engine: undefined });
+    mode: ExplorerMode | null | undefined;
+  }>({ explode: 0, openings: {}, reduced: reducedMotion, engine: undefined, mode: undefined });
 
-  /** Writes the current pose (explode, displayed openings, crank angle) to the nodes. */
+  /** Writes the current pose (displayed explosion and openings, crank angle) to the nodes. */
   const writePose = useCallback((to: ArticulationController) => {
-    const { explode, engine } = target.current;
+    const { engine } = target.current;
     const motions = engine ? computeEngineMotions(useEnginePlaybackStore.getState().angle, engine) : undefined;
-    to.apply(explode, displayed.current, motions);
+    to.apply(displayedExplode.current, displayed.current, motions);
   }, []);
 
   useEffect(() => {
@@ -148,18 +162,23 @@ function useArticulation(
     };
   }, [model, parts]);
 
-  const explode = articulation?.explode ?? 0;
+  const explode = clamp01(articulation?.explode ?? 0);
   const openings = articulation?.openings;
   const engine = articulation?.engine;
+  const mode = articulation?.mode;
   useEffect(() => {
-    target.current = { explode, openings: openings ?? {}, reduced: reducedMotion, engine };
+    const previous = target.current;
+    target.current = { explode, openings: openings ?? {}, reduced: reducedMotion, engine, mode };
+    // Smooth only on a mode change; other updates leave a running transition alone.
+    const slid = explode !== previous.explode && mode === previous.mode;
+    if (!controller || reducedMotion || slid) displayedExplode.current = explode;
     if (!controller) return;
     if (reducedMotion) {
       displayed.current = stepOpenings(displayed.current, target.current.openings, controller.partIds, 0, Infinity).values;
     }
     writePose(controller);
     invalidate();
-  }, [controller, explode, openings, reducedMotion, engine, writePose, invalidate]);
+  }, [controller, explode, openings, reducedMotion, engine, mode, writePose, invalidate]);
 
   // Outside the frame loop: pressing play starts it, a step while paused draws one frame.
   useEffect(() => {
@@ -176,16 +195,21 @@ function useArticulation(
 
   useFrame((_, delta) => {
     if (!controller) return;
-    const { openings: o, reduced, engine: running } = target.current;
+    const { explode: explodeTarget, openings: o, reduced, engine: running } = target.current;
     const step = stepOpenings(displayed.current, o, controller.partIds, delta, reduced ? Infinity : OPENING_RATE_PER_SECOND);
+    const exploding = displayedExplode.current !== explodeTarget;
     const playback = useEnginePlaybackStore.getState();
     const animating = running !== undefined && playback.playing;
-    if (!step.changed && !animating) return;
+    if (!step.changed && !animating && !exploding) return;
     if (step.changed) displayed.current = step.values;
+    if (exploding) {
+      const rate = reduced ? Infinity : EXPLODE_RATE_PER_SECOND;
+      displayedExplode.current = approach(displayedExplode.current, explodeTarget, delta, rate);
+    }
     if (animating) playback.advance(delta, running.params.cycleSeconds);
     writePose(controller);
     // This frame renders the new pose; keep requesting frames only while moving.
-    if (animating || !step.done) invalidate();
+    if (animating || !step.done || displayedExplode.current !== explodeTarget) invalidate();
   });
 }
 
