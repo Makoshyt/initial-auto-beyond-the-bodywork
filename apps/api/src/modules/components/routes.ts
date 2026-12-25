@@ -1,6 +1,6 @@
 /** HTTP routes of the components domain (mounted under /api/v1). */
 import type { FastifyPluginAsync } from "fastify";
-import { slugParamsSchema } from "../../shared/schemas.js";
+import { responses, slugParamsSchema } from "../../shared/schemas.js";
 import {
   catalogComponentParamsSchema,
   catalogComponentQuerySchema,
@@ -24,11 +24,12 @@ export const componentRoutes: FastifyPluginAsync<ComponentRoutesOptions> = async
     "/vehicles/:slug/components",
     {
       schema: {
+        operationId: "listVehicleComponents",
         tags: ["components"],
         summary: "List the components of a vehicle",
         params: slugParamsSchema,
         querystring: listComponentsQuerySchema,
-        response: { 200: componentPageSchema },
+        response: responses("Page of components, sorted by id", componentPageSchema, [400, 404]),
       },
     },
     async (request) => service.listByVehicle(request.params.slug, request.query),
@@ -38,10 +39,11 @@ export const componentRoutes: FastifyPluginAsync<ComponentRoutesOptions> = async
     "/vehicles/:slug/components/:componentId",
     {
       schema: {
+        operationId: "getVehicleComponent",
         tags: ["components"],
         summary: "Get a component with relations, failure symptoms and references",
         params: componentParamsSchema,
-        response: { 200: componentSchema },
+        response: responses("The component", componentSchema, [400, 404]),
       },
     },
     async (request) => service.get(request.params.slug, request.params.componentId),
@@ -51,11 +53,12 @@ export const componentRoutes: FastifyPluginAsync<ComponentRoutesOptions> = async
     "/components/:id",
     {
       schema: {
+        operationId: "getComponent",
         tags: ["components"],
         summary: "Get a component by id; `vehicle` is needed when several vehicles share the id",
         params: catalogComponentParamsSchema,
         querystring: catalogComponentQuerySchema,
-        response: { 200: catalogComponentSchema },
+        response: responses("The component and its vehicle", catalogComponentSchema, [400, 404, 409]),
       },
     },
     async (request) => service.getFromCatalog(request.params.id, request.query.vehicle),

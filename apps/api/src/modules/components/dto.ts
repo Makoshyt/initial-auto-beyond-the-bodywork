@@ -169,7 +169,7 @@ export const catalogComponentParamsSchema = {
 
 export const catalogComponentQuerySchema = {
   type: "object",
-  properties: { vehicle: slugSchema },
+  properties: { vehicle: { ...slugSchema, description: "Vehicle that has the component" } },
   additionalProperties: false,
 } as const;
 
@@ -177,7 +177,10 @@ export const componentPageSchema = pageSchema(componentSummarySchema);
 
 export const listComponentsQuerySchema = {
   type: "object",
-  properties: { ...paginationQueryProperties, system: slugSchema },
+  properties: {
+    ...paginationQueryProperties,
+    system: { ...slugSchema, description: "Only components of this system" },
+  },
   additionalProperties: false,
 } as const;
 

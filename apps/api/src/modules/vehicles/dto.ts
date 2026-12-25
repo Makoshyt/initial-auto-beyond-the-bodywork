@@ -255,6 +255,9 @@ export const vehiclePageSchema = pageSchema(vehicleSummarySchema);
 
 export const listVehiclesQuerySchema = {
   type: "object",
-  properties: { ...paginationQueryProperties, manufacturer: slugSchema },
+  properties: {
+    ...paginationQueryProperties,
+    manufacturer: { ...slugSchema, description: "Only vehicles of this manufacturer" },
+  },
   additionalProperties: false,
 } as const;

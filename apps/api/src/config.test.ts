@@ -12,6 +12,7 @@ describe("loadConfig", () => {
       host: "127.0.0.1",
       logLevel: "info",
       rateLimitMax: 100,
+      docsEnabled: true,
     });
   });
 
@@ -59,6 +60,13 @@ describe("loadConfig", () => {
 
   it.each(["0", "-5", "1.5", "many", "1000001"])("rejects RATE_LIMIT_MAX=%s", (max) => {
     expect(() => loadConfig({ DATABASE_URL: DB, RATE_LIMIT_MAX: max })).toThrow(/RATE_LIMIT_MAX/);
+  });
+
+  it("reads API_DOCS_ENABLED and rejects anything but true or false", () => {
+    expect(loadConfig({ DATABASE_URL: DB, API_DOCS_ENABLED: "False" }).docsEnabled).toBe(false);
+    expect(loadConfig({ DATABASE_URL: DB, API_DOCS_ENABLED: "true" }).docsEnabled).toBe(true);
+    // A typo must not leave the page on silently.
+    expect(() => loadConfig({ DATABASE_URL: DB, API_DOCS_ENABLED: "off" })).toThrow(/API_DOCS_ENABLED/);
   });
 
   it("never echoes DATABASE_URL (it contains credentials)", () => {

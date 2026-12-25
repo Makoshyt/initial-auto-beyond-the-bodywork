@@ -4,6 +4,7 @@
  */
 import type { FastifyPluginAsync } from "fastify";
 import { HttpProblem } from "../../shared/errors.js";
+import { responses } from "../../shared/schemas.js";
 
 export interface HealthRoutesOptions {
   /** Rejects when the data source is unavailable; absent when there is nothing to check. */
@@ -35,9 +36,10 @@ export const healthRoutes: FastifyPluginAsync<HealthRoutesOptions> = async (app,
     "/health",
     {
       schema: {
+        operationId: "getHealth",
         tags: ["health"],
         summary: "Service health, including the database",
-        response: { 200: healthSchema },
+        response: responses("The API can serve the catalog", healthSchema, [503]),
       },
     },
     async (request, reply) => {

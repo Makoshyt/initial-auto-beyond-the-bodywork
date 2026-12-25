@@ -9,6 +9,7 @@
  * | HOST          | no       | `127.0.0.1`             | non-empty host name or address            |
  * | LOG_LEVEL     | no       | `info`                  | fatal, error, warn, info, debug, trace, silent |
  * | RATE_LIMIT_MAX | no      | `100`                   | requests per minute per IP, integer 1–1000000 |
+ * | API_DOCS_ENABLED | no    | `true`                  | `true` or `false`: serves Swagger UI at /api/docs |
  *
  * Error messages name the variable and the rule but never echo the value, so a
  * misconfigured DATABASE_URL (which contains credentials) never reaches the logs.
@@ -31,6 +32,8 @@ export interface AppConfig {
   logLevel: LogLevel;
   /** Requests per minute per client IP; `DEFAULT_RATE_LIMIT_MAX` when absent. */
   rateLimitMax?: number | undefined;
+  /** Serves the OpenAPI page and document at /api/docs; true when absent. */
+  docsEnabled?: boolean | undefined;
 }
 
 export class ConfigError extends Error {
@@ -111,6 +114,10 @@ export function loadConfig(env: Env = process.env): AppConfig {
     }
   }
 
+  const rawDocs = present(env["API_DOCS_ENABLED"])?.toLowerCase() ?? "true";
+  if (rawDocs !== "true" && rawDocs !== "false") problems.push("API_DOCS_ENABLED must be true or false");
+  const docsEnabled = rawDocs === "true";
+
   if (problems.length > 0) throw new ConfigError(problems);
-  return { databaseUrl, corsOrigins, port, host, logLevel, rateLimitMax };
+  return { databaseUrl, corsOrigins, port, host, logLevel, rateLimitMax, docsEnabled };
 }

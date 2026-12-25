@@ -1,6 +1,6 @@
 /** HTTP routes of the vehicles domain (mounted under /api/v1). */
 import type { FastifyPluginAsync } from "fastify";
-import { slugParamsSchema } from "../../shared/schemas.js";
+import { responses, slugParamsSchema } from "../../shared/schemas.js";
 import {
   ivfManifestSchema,
   listVehiclesQuerySchema,
@@ -19,10 +19,11 @@ export const vehicleRoutes: FastifyPluginAsync<VehicleRoutesOptions> = async (ap
     "/vehicles",
     {
       schema: {
+        operationId: "listVehicles",
         tags: ["vehicles"],
         summary: "List vehicles available in the catalog",
         querystring: listVehiclesQuerySchema,
-        response: { 200: vehiclePageSchema },
+        response: responses("Page of vehicles, sorted by slug", vehiclePageSchema, [400]),
       },
     },
     async (request) => service.list(request.query),
@@ -32,10 +33,11 @@ export const vehicleRoutes: FastifyPluginAsync<VehicleRoutesOptions> = async (ap
     "/vehicles/:slug",
     {
       schema: {
+        operationId: "getVehicle",
         tags: ["vehicles"],
         summary: "Get a vehicle with its technical sheet, systems and references",
         params: slugParamsSchema,
-        response: { 200: vehicleDetailSchema },
+        response: responses("The vehicle", vehicleDetailSchema, [400, 404]),
       },
     },
     async (request) => service.get(request.params.slug),
@@ -45,10 +47,11 @@ export const vehicleRoutes: FastifyPluginAsync<VehicleRoutesOptions> = async (ap
     "/vehicles/:slug/ivf",
     {
       schema: {
+        operationId: "getVehicleManifest",
         tags: ["vehicles"],
         summary: "Get the IVF manifest of a vehicle, rebuilt from the catalog",
         params: slugParamsSchema,
-        response: { 200: ivfManifestSchema },
+        response: responses("The IVF manifest", ivfManifestSchema, [400, 404]),
       },
     },
     async (request) => service.getManifest(request.params.slug),

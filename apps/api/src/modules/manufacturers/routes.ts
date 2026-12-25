@@ -1,6 +1,6 @@
 /** HTTP routes of the manufacturers domain (mounted under /api/v1). */
 import type { FastifyPluginAsync } from "fastify";
-import { slugParamsSchema } from "../../shared/schemas.js";
+import { responses, slugParamsSchema } from "../../shared/schemas.js";
 import {
   listManufacturersQuerySchema,
   manufacturerPageSchema,
@@ -18,10 +18,11 @@ export const manufacturerRoutes: FastifyPluginAsync<ManufacturerRoutesOptions> =
     "/manufacturers",
     {
       schema: {
+        operationId: "listManufacturers",
         tags: ["manufacturers"],
         summary: "List manufacturers",
         querystring: listManufacturersQuerySchema,
-        response: { 200: manufacturerPageSchema },
+        response: responses("Page of manufacturers, sorted by slug", manufacturerPageSchema, [400]),
       },
     },
     async (request) => service.list(request.query),
@@ -31,10 +32,11 @@ export const manufacturerRoutes: FastifyPluginAsync<ManufacturerRoutesOptions> =
     "/manufacturers/:slug",
     {
       schema: {
+        operationId: "getManufacturer",
         tags: ["manufacturers"],
         summary: "Get a manufacturer",
         params: slugParamsSchema,
-        response: { 200: manufacturerSchema },
+        response: responses("The manufacturer", manufacturerSchema, [400, 404]),
       },
     },
     async (request) => service.get(request.params.slug),

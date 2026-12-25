@@ -9,6 +9,7 @@
  * `/api/v1`; `/health` stays outside the versioned prefix. Errors are answered as RFC 9457
  * `application/problem+json` and never carry a stack trace, in any environment.
  * Every route, including the 404 handler, has security headers and a per-IP rate limit.
+ * The OpenAPI document is generated from the route schemas; its page (`/api/docs`) is optional.
  * Logs are structured (pino) and never contain headers, cookies, client IPs, query
  * strings or connection data.
  */
@@ -27,6 +28,7 @@ import { referenceRoutes } from "./modules/references/routes.js";
 import { ReferenceService } from "./modules/references/service.js";
 import { vehicleRoutes } from "./modules/vehicles/routes.js";
 import { VehicleService } from "./modules/vehicles/service.js";
+import { registerOpenApi } from "./openapi/document.js";
 import { createPool } from "./shared/db.js";
 import { HttpProblem, PROBLEM_CONTENT_TYPE, problem, type ProblemDetails, type ProblemFieldError } from "./shared/errors.js";
 
@@ -185,6 +187,9 @@ export function buildApp(config: AppConfig, options: BuildAppOptions = {}): Fast
     max: config.rateLimitMax ?? DEFAULT_RATE_LIMIT_MAX,
     timeWindow: 60_000,
   });
+
+  // Before the routes: the generator collects them as they are registered.
+  registerOpenApi(app, { ui: config.docsEnabled ?? true });
 
   const services = {
     manufacturers: new ManufacturerService(repositories.manufacturers),

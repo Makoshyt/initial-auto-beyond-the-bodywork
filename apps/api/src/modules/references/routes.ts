@@ -1,6 +1,6 @@
 /** HTTP routes of the references domain (mounted under /api/v1). */
 import type { FastifyPluginAsync } from "fastify";
-import { slugParamsSchema } from "../../shared/schemas.js";
+import { responses, slugParamsSchema } from "../../shared/schemas.js";
 import { referenceListSchema } from "./dto.js";
 import type { ReferenceService } from "./service.js";
 
@@ -13,10 +13,11 @@ export const referenceRoutes: FastifyPluginAsync<ReferenceRoutesOptions> = async
     "/vehicles/:slug/references",
     {
       schema: {
+        operationId: "listVehicleReferences",
         tags: ["references"],
         summary: "List the references cited by a vehicle package",
         params: slugParamsSchema,
-        response: { 200: referenceListSchema },
+        response: responses("Every reference of the package, sorted by id", referenceListSchema, [400, 404]),
       },
     },
     async (request) => service.listByVehicle(request.params.slug),
