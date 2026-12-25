@@ -41,6 +41,14 @@ export interface PartPose {
   rotation: { axis: HingeAxis; angle: number };
 }
 
+/** Extra movement of a part relative to its rest transform (engine animation). */
+export interface PartMotion {
+  translation: Vec3;
+  /** Rotation about the node origin (radians), in parent space. */
+  axis: HingeAxis;
+  angle: number;
+}
+
 /** Default speed of the opening animation (opening factor per second ≈ 0.6 s full travel). */
 export const OPENING_RATE_PER_SECOND = 1.6;
 

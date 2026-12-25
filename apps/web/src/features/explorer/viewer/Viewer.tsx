@@ -3,7 +3,9 @@
  * (LazyViewer.tsx): three.js, React Three Fiber and drei live only in this chunk.
  *
  * - Canvas with `frameloop="demand"`: frames are rendered only when something changes
- *   (camera transition, OrbitControls interaction, model load).
+ *   (camera transition, OrbitControls interaction, model load, engine animation playing).
+ * - In Engine mode, packages with a four-stroke animation show the "educational
+ *   animation" notice over the canvas for as long as the animation is active.
  * - Adaptive DPR in [1, 2] driven by drei's PerformanceMonitor (see quality.ts).
  * - Camera presets come from the IVF manifest; the active one follows `cameraId`
  *   and `mode` (explorer store by default) with a smooth transition, instant under
@@ -29,6 +31,7 @@ import {
 } from "./camera";
 import { dprForFactor, INITIAL_QUALITY_FACTOR } from "./quality";
 import { buildArticulatedParts } from "../articulation";
+import { type EngineAnimationDeclaration, getEngineAnimation, withEngineParts } from "../engineAnimation";
 import Scene, { type SceneArticulation, type SceneSelection } from "./Scene";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -43,6 +46,8 @@ export interface ViewerProps {
   systems?: CapabilitySource["systems"] | undefined;
   /** IVF manifest `components`; without them the model is display-only (no selection). */
   components?: ReadonlyArray<ViewerComponentSource> | undefined;
+  /** IVF manifest `animations`; the four-stroke cycle can play in Engine mode. */
+  animations?: ReadonlyArray<EngineAnimationDeclaration> | undefined;
   /** How non-isolated parts are shown during an isolation (default: dimmed). */
   isolationStyle?: IsolationStyle | undefined;
   /** Active preset id; defaults to the explorer store. */
@@ -77,6 +82,7 @@ export default function Viewer({
   className,
   systems,
   components,
+  animations,
   isolationStyle = "dim",
 }: ViewerProps) {
   const { t } = useTranslation();
@@ -122,20 +128,35 @@ export default function Viewer({
   );
   const explode = useExplorerStore((s) => s.explode);
   const openings = useExplorerStore((s) => s.openings);
-  const parts = useMemo(
-    () => buildArticulatedParts({ ...(systems ? { systems } : {}), ...(components ? { components } : {}) }),
-    [systems, components],
+  const activeMode = mode === undefined ? storeMode : mode;
+  const engineAnimation = useMemo(
+    () =>
+      getEngineAnimation({
+        ...(systems ? { systems } : {}),
+        ...(components ? { components } : {}),
+        ...(animations ? { animations } : {}),
+      }),
+    [systems, components, animations],
   );
+  // The parts do not depend on the mode, so switching modes never resets the openings.
+  const parts = useMemo(
+    () =>
+      withEngineParts(
+        buildArticulatedParts({ ...(systems ? { systems } : {}), ...(components ? { components } : {}) }),
+        engineAnimation,
+      ),
+    [systems, components, engineAnimation],
+  );
+  const engine = activeMode === "engine" && engineAnimation ? engineAnimation : undefined;
   const articulation = useMemo<SceneArticulation | undefined>(
-    () => (parts.length === 0 ? undefined : { parts, explode, openings }),
-    [parts, explode, openings],
+    () => (parts.length === 0 ? undefined : { parts, explode, openings, engine }),
+    [parts, explode, openings, engine],
   );
   const prefersReduced = useReducedMotion();
   const reduced = reducedMotion ?? prefersReduced;
 
   const presets = useMemo(() => normalizeCameraPresets(cameras), [cameras]);
   const activeCameraId = cameraId === undefined ? storeCameraId : cameraId;
-  const activeMode = mode === undefined ? storeMode : mode;
   const preset = useMemo(
     () => pickCameraPreset(presets, { cameraId: activeCameraId, mode: activeMode }),
     [presets, activeCameraId, activeMode],
@@ -228,6 +249,16 @@ export default function Viewer({
           data-testid="demo-geometry-label"
         >
           {t("explore.demoNotice")}
+        </p>
+      ) : null}
+      {/* Below the demonstration label, which may take two lines on narrow screens. */}
+      {engine ? (
+        <p
+          role="note"
+          className="pointer-events-none absolute left-3 top-16 mr-3 rounded-sm border border-accent bg-carbon/80 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-editorial"
+          data-testid="engine-animation-notice"
+        >
+          {t("explore.engine.notice")}
         </p>
       ) : null}
     </div>

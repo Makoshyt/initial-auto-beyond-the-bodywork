@@ -276,6 +276,27 @@
       "openDoors": "Abrir portas",
       "restore": "Restaurar"
     },
+    "engine": {
+      "title": "Ciclo de quatro tempos",
+      "notice": "Animação educacional — não é uma simulação física",
+      "play": "Reproduzir",
+      "pause": "Pausar",
+      "previousStep": "Passo anterior",
+      "nextStep": "Próximo passo",
+      "speed": "Velocidade",
+      "playing": "Em reprodução.",
+      "pausedAt": "Pausada. Virabrequim em {{degrees}}° de 720°.",
+      "legend": "Tempo atual de cada cilindro",
+      "cylinder": "Cilindro {{number}}",
+      "strokes": {
+        "intake": "Admissão",
+        "compression": "Compressão",
+        "power": "Combustão",
+        "exhaust": "Escape"
+      },
+      "firingOrder": "Ordem de ignição usada na animação: {{order}}.",
+      "showMoving": "Destacar peças móveis"
+    },
     "panel": {
       "close": "Fechar painel da peça",
       "expand": "Expandir painel da peça",

@@ -16,12 +16,14 @@
  * missing, when the WebGL context is lost, or when the user turns on "Lite mode"
  * (remembered in localStorage).
  */
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { buttonClasses } from "../components/ui/Button";
 import { ArticulationControls } from "../features/explorer/ArticulationControls";
 import { ComponentList } from "../features/explorer/ComponentList";
+import { getEngineAnimation } from "../features/explorer/engineAnimation";
+import { EngineAnimationControls } from "../features/explorer/EngineAnimationControls";
 import { ExplorerFallback } from "../features/explorer/ExplorerFallback";
 import { localizeText } from "../features/explorer/localize";
 import { ModeToolbar } from "../features/explorer/ModeToolbar";
@@ -120,6 +122,8 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
     setLiteState(next);
   }, []);
   const exitLite = useCallback(() => setLite(false), [setLite]);
+  const engineAnimation = useMemo(() => getEngineAnimation(manifest), [manifest]);
+  const mode = useExplorerStore((s) => s.mode);
   const setMode = useExplorerStore((s) => s.setMode);
   const reset = useExplorerStore((s) => s.reset);
 
@@ -151,6 +155,7 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
                 cameras={manifest.cameras}
                 systems={manifest.systems}
                 components={manifest.components}
+                animations={manifest.animations}
                 showDemoLabel={false}
                 onContextLost={onContextLost}
                 className="absolute inset-0"
@@ -193,6 +198,9 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
           </Link>
           {webgl ? <LiteModeToggle lite={lite} onChange={setLite} /> : null}
         </header>
+        {view.kind === "viewer" && mode === "engine" && engineAnimation ? (
+          <EngineAnimationControls animation={engineAnimation} />
+        ) : null}
         <ArticulationControls systems={manifest.systems} components={manifest.components} />
         {/* In the fallback the component list lives in ExplorerFallback (one list only). */}
         {view.kind === "viewer" ? <ComponentList systems={manifest.systems} components={manifest.components} /> : null}

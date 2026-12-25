@@ -276,6 +276,27 @@
       "openDoors": "Open doors",
       "restore": "Restore"
     },
+    "engine": {
+      "title": "Four-stroke cycle",
+      "notice": "Educational animation — not a physical simulation",
+      "play": "Play",
+      "pause": "Pause",
+      "previousStep": "Previous step",
+      "nextStep": "Next step",
+      "speed": "Speed",
+      "playing": "Playing.",
+      "pausedAt": "Paused. Crankshaft at {{degrees}}° of 720°.",
+      "legend": "Current stroke of each cylinder",
+      "cylinder": "Cylinder {{number}}",
+      "strokes": {
+        "intake": "Intake",
+        "compression": "Compression",
+        "power": "Power",
+        "exhaust": "Exhaust"
+      },
+      "firingOrder": "Firing order used by the animation: {{order}}.",
+      "showMoving": "Highlight moving parts"
+    },
     "panel": {
       "close": "Close part panel",
       "expand": "Expand part panel",

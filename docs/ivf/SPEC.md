@@ -111,6 +111,12 @@ closed object: `cylinders` (1–16), `firingOrder` (each cylinder exactly once),
 `angleDeg`. `four-stroke-cycle` requires `cylinders`, `firingOrder`, `crankRadius` and
 `rodLength`. Animations are **educational**, not physical simulations, and the label SHOULD say so.
 
+IVF 0.1 has no role field, so the reference viewer recognises the `four-stroke-cycle` targets by
+component id: `piston-<n>`, `rod-<n>` (`<n>` is the cylinder number), `crankshaft` and
+`camshaft` or `camshaft-<name>`. Other targets stay still. The model SHOULD be authored at crank angle 0: the first
+cylinder of `firingOrder` at top dead centre, at the start of its intake stroke. Piston nodes only
+translate; rod nodes have their origin on the crankpin, and shaft nodes on their rotation axis.
+
 ### Assets
 
 `{ id, path, license, sha256?, bytes?, demonstration?, description? }`.

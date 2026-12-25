@@ -335,6 +335,45 @@ describe("Viewer selection, highlight and isolation", () => {
   });
 });
 
+describe("Viewer engine animation", () => {
+  const { systems, components, animations } = manifest;
+  const NOTICE = "engine-animation-notice";
+  const engine = () => last(captured.scene).articulation.engine;
+
+  it("is active, with its notice, only in Engine mode", () => {
+    render(
+      <Viewer
+        assetPath="procedural:ae86-demo"
+        cameras={cameras}
+        systems={systems}
+        components={components}
+        animations={animations}
+      />,
+    );
+    const { parts } = last(captured.scene).articulation;
+    expect(engine()).toBeUndefined();
+    expect(screen.queryByTestId(NOTICE)).toBeNull();
+
+    act(() => useExplorerStore.getState().setMode("engine"));
+    expect(engine().params.firingOrder).toEqual([1, 3, 4, 2]);
+    expect(screen.getByTestId(NOTICE)).toHaveTextContent("Educational animation — not a physical simulation");
+    // Same parts in every mode: switching does not reset the openings.
+    expect(last(captured.scene).articulation.parts).toBe(parts);
+
+    act(() => useExplorerStore.getState().setMode("exploded"));
+    expect(engine()).toBeUndefined();
+    expect(screen.queryByTestId(NOTICE)).toBeNull();
+  });
+
+  it("does not exist when the package declares no animation", () => {
+    render(
+      <Viewer assetPath="procedural:ae86-demo" cameras={cameras} systems={systems} components={components} mode="engine" />,
+    );
+    expect(engine()).toBeUndefined();
+    expect(screen.queryByTestId(NOTICE)).toBeNull();
+  });
+});
+
 describe("Scene source (static checks)", () => {
   const scene = readFileSync(join(HERE, "Scene.tsx"), "utf8");
 

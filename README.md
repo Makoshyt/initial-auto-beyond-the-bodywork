@@ -411,8 +411,24 @@ cylinder over 720° following the firing order (1-3-4-2 in the demo package) and
 lift. `getEngineParams(manifest)` reads the `four-stroke-cycle` animation and
 `getEngineState(theta, params)` returns the whole mechanism. This is **educational, not a
 physical simulation**: the dimensions are demonstrative proportions and the cam is a simplified
-sine curve without valve overlap. The module is not connected to the viewer yet.
-Tests: `engineKinematics.test.ts` (absolute tolerance 1e-9).
+sine curve without valve overlap. Tests: `engineKinematics.test.ts` (absolute tolerance 1e-9).
+
+### Engine animation
+
+In **Engine** mode, a package with a playable `four-stroke-cycle` animation moves its pistons,
+connecting rods, crankshaft and camshafts. The viewer shows *Educational animation — not a physical
+simulation* over the canvas for as long as the animation is active.
+`features/explorer/EngineAnimationControls.tsx` offers play/pause, speed (0.25x, 0.5x, 0.75x, 1x;
+0.5x by default), previous/next step (45° of crankshaft), the current stroke of each cylinder and
+**Highlight moving parts**, which isolates them so the block, head and body become translucent. The
+cycle starts by itself, or paused under `prefers-reduced-motion`. Leaving the mode stops it and puts
+every part back at rest.
+`features/explorer/engineAnimation.ts` (no Three.js) finds the moving parts, computes their motion
+from rest and holds the playback store. `viewer/articulator.ts` combines that motion with the
+exploded view. The canvas requests frames only while the engine plays; a step draws a single frame.
+The demonstration geometry has no valve nodes, so valves are not drawn. Tests:
+`engineAnimation.test.ts`, `EngineAnimationControls.test.tsx`, `viewer/Scene.engine.test.tsx`,
+`viewer/Viewer.test.tsx`.
 
 ### Resource disposal and WebGL context loss
 

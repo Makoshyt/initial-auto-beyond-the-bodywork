@@ -115,6 +115,17 @@ describe("ExplorePage with WebGL", () => {
     expect(useExplorerStore.getState().cameraId).toBeNull();
   });
 
+  it("shows the engine animation controls only in Engine mode with the 3D view", async () => {
+    const user = userEvent.setup();
+    await renderExplorer();
+    expect(state.viewerProps[state.viewerProps.length - 1].animations).toEqual(manifest.animations);
+    expect(screen.queryByTestId("engine-animation-controls")).toBeNull();
+    act(() => useExplorerStore.getState().setMode("engine"));
+    expect(screen.getByTestId("engine-animation-controls")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Lite mode" }));
+    expect(screen.queryByTestId("engine-animation-controls")).toBeNull();
+  });
+
   it("offers the declared actions: explode, hide body, hood, doors and restore", async () => {
     const user = userEvent.setup();
     await renderExplorer();

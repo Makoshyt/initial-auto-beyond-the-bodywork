@@ -9,10 +9,11 @@
  */
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Camera, PerspectiveCamera } from "three";
 import { palette } from "../../../design/tokens";
 import { type ArticulatedPart, OPENING_RATE_PER_SECOND, stepOpenings } from "../articulation";
+import { computeEngineMotions, type EngineAnimation, useEnginePlaybackStore } from "../engineAnimation";
 import { type ArticulationController, createArticulationController } from "./articulator";
 import { type ComponentVisual, isClickGesture, isVisualPickable, type PickHit, pickComponent } from "../selection";
 import { createHighlightController, type HighlightController } from "./highlight";
@@ -99,12 +100,18 @@ export interface SceneArticulation {
   explode: number;
   /** Target opening factor 0..1 by component id (animated unless reduced motion). */
   openings: Readonly<Record<string, number>>;
+  /**
+   * Four-stroke animation while it is active (Engine mode); its parts must be in `parts`.
+   * The crank angle comes from the playback store, not from props (it changes per frame).
+   */
+  engine?: EngineAnimation | undefined;
 }
 
 /**
  * Moves the model nodes: explode offsets follow the slider immediately; openings
- * travel smoothly towards the store values (instantly under reduced motion). With
- * `frameloop="demand"`, frames are requested only while an opening is moving.
+ * travel smoothly towards the store values (instantly under reduced motion); the engine
+ * animation follows the playback store. With `frameloop="demand"`, frames are requested
+ * only while an opening is moving or the engine is playing.
  * The controller restores every node to its rest transform when it is disposed.
  */
 function useArticulation(
@@ -116,11 +123,19 @@ function useArticulation(
   const parts = articulation?.parts;
   const [controller, setController] = useState<ArticulationController | null>(null);
   const displayed = useRef<Record<string, number>>({});
-  const target = useRef<{ explode: number; openings: Readonly<Record<string, number>>; reduced: boolean }>({
-    explode: 0,
-    openings: {},
-    reduced: reducedMotion,
-  });
+  const target = useRef<{
+    explode: number;
+    openings: Readonly<Record<string, number>>;
+    reduced: boolean;
+    engine: EngineAnimation | undefined;
+  }>({ explode: 0, openings: {}, reduced: reducedMotion, engine: undefined });
+
+  /** Writes the current pose (explode, displayed openings, crank angle) to the nodes. */
+  const writePose = useCallback((to: ArticulationController) => {
+    const { explode, engine } = target.current;
+    const motions = engine ? computeEngineMotions(useEnginePlaybackStore.getState().angle, engine) : undefined;
+    to.apply(explode, displayed.current, motions);
+  }, []);
 
   useEffect(() => {
     if (!model || !parts || parts.length === 0) return;
@@ -135,25 +150,42 @@ function useArticulation(
 
   const explode = articulation?.explode ?? 0;
   const openings = articulation?.openings;
+  const engine = articulation?.engine;
   useEffect(() => {
-    target.current = { explode, openings: openings ?? {}, reduced: reducedMotion };
+    target.current = { explode, openings: openings ?? {}, reduced: reducedMotion, engine };
     if (!controller) return;
     if (reducedMotion) {
       displayed.current = stepOpenings(displayed.current, target.current.openings, controller.partIds, 0, Infinity).values;
     }
-    controller.apply(explode, displayed.current);
+    writePose(controller);
     invalidate();
-  }, [controller, explode, openings, reducedMotion, invalidate]);
+  }, [controller, explode, openings, reducedMotion, engine, writePose, invalidate]);
+
+  // Outside the frame loop: pressing play starts it, a step while paused draws one frame.
+  useEffect(() => {
+    if (!controller || !engine) return;
+    return useEnginePlaybackStore.subscribe((state, previous) => {
+      if (state.playing) {
+        if (!previous.playing) invalidate();
+      } else if (state.angle !== previous.angle) {
+        writePose(controller);
+        invalidate();
+      }
+    });
+  }, [controller, engine, writePose, invalidate]);
 
   useFrame((_, delta) => {
     if (!controller) return;
-    const { explode: e, openings: o, reduced } = target.current;
+    const { openings: o, reduced, engine: running } = target.current;
     const step = stepOpenings(displayed.current, o, controller.partIds, delta, reduced ? Infinity : OPENING_RATE_PER_SECOND);
-    if (!step.changed) return;
-    displayed.current = step.values;
-    controller.apply(e, step.values);
+    const playback = useEnginePlaybackStore.getState();
+    const animating = running !== undefined && playback.playing;
+    if (!step.changed && !animating) return;
+    if (step.changed) displayed.current = step.values;
+    if (animating) playback.advance(delta, running.params.cycleSeconds);
+    writePose(controller);
     // This frame renders the new pose; keep requesting frames only while moving.
-    if (!step.done) invalidate();
+    if (animating || !step.done) invalidate();
   });
 }
 

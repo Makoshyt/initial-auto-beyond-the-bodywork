@@ -8,13 +8,21 @@
  * No WebGL needed: works on plain Three.js objects (tested in jsdom).
  */
 import { type Object3D, Quaternion, Vector3 } from "three";
-import { type ArticulatedPart, computePartPose, type Vec3 } from "../articulation";
+import { type ArticulatedPart, computePartPose, type PartMotion, type Vec3 } from "../articulation";
 
 export interface ArticulationController {
   /** Parts actually found in the model (by nodeName). */
   readonly partIds: readonly string[];
   /** Applies the explode factor and the opening factors (by component id). */
-  apply(explode: number, openings: Readonly<Record<string, number>>): void;
+  /**
+   * `motions` (by component id) moves parts from rest first — the engine animation — so
+   * it combines with the exploded view. Parts without a motion start from rest.
+   */
+  apply(
+    explode: number,
+    openings: Readonly<Record<string, number>>,
+    motions?: ReadonlyMap<string, PartMotion> | undefined,
+  ): void;
   /** Puts every node back at its rest transform (idempotent). */
   dispose(): void;
 }
@@ -65,20 +73,27 @@ export function createArticulationController(root: Object3D, parts: readonly Art
     });
   }
 
-  const hinge = new Quaternion();
+  const turn = new Quaternion();
   let disposed = false;
 
-  const apply = (explode: number, openings: Readonly<Record<string, number>>) => {
+  const apply: ArticulationController["apply"] = (explode, openings, motions) => {
     if (disposed) return;
     for (const { part, node, restPosition, restQuaternion } of entries) {
-      const pose = computePartPose(part, restPosition, explode, openings[part.id] ?? 0);
+      const motion = motions?.get(part.id);
+      const base: Vec3 = motion
+        ? [
+            restPosition[0] + motion.translation[0],
+            restPosition[1] + motion.translation[1],
+            restPosition[2] + motion.translation[2],
+          ]
+        : restPosition;
+      const pose = computePartPose(part, base, explode, openings[part.id] ?? 0);
       node.position.set(pose.position[0], pose.position[1], pose.position[2]);
-      if (pose.rotation.angle === 0) {
-        node.quaternion.copy(restQuaternion);
-      } else {
-        // Hinge rotation in parent space, on top of the rest orientation.
-        hinge.setFromAxisAngle(AXIS_VECTORS[pose.rotation.axis], pose.rotation.angle);
-        node.quaternion.copy(restQuaternion).premultiply(hinge);
+      node.quaternion.copy(restQuaternion);
+      // Rotations in parent space, on top of the rest orientation: motion, then hinge.
+      for (const rotation of [motion, pose.rotation]) {
+        if (!rotation || rotation.angle === 0) continue;
+        node.quaternion.premultiply(turn.setFromAxisAngle(AXIS_VECTORS[rotation.axis], rotation.angle));
       }
     }
   };
