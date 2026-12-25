@@ -139,6 +139,10 @@ Garage, technical sheet and fallback acceptance tests live in
 
 They also run axe-core on `/garage`, `/garage/:id` and the fallback, in English and Portuguese.
 
+Engine and data source acceptance tests (mocked `fetch`, no network):
+- `apps/web/src/pages/engine.acceptance.test.tsx`: piston position at both dead centres and the 1-3-4-2 firing order of the example package (absolute tolerance 1e-9), the Engine mode hiding the body in the store, and the explorer page recovering from an API timeout.
+- `apps/web/src/data/repositorySelection.test.tsx`: bundled packages without `VITE_API_URL`; with it, invalid responses are rejected and slow ones end in a timeout error.
+
 PostgreSQL integration tests run only when `TEST_DATABASE_URL` or `DATABASE_URL` is set in the
 environment; otherwise they are skipped and a warning is printed. They work in temporary schemas
 that are dropped at the end, so the role needs the `CREATE` privilege on the database.
