@@ -140,8 +140,12 @@ Garage, technical sheet and fallback acceptance tests live in
 They also run axe-core on `/garage`, `/garage/:id` and the fallback, in English and Portuguese.
 
 PostgreSQL integration tests run only when `TEST_DATABASE_URL` or `DATABASE_URL` is set in the
-environment. They work in temporary schemas that are dropped at the end, so the role needs the
-`CREATE` privilege on the database.
+environment; otherwise they are skipped and a warning is printed. They work in temporary schemas
+that are dropped at the end, so the role needs the `CREATE` privilege on the database.
+
+API tests: `apps/api/src/services.test.ts` checks the services with fake repositories, and
+`apps/api/src/api.integration.test.ts` runs the migrations and the seed on PostgreSQL and checks
+every catalog endpoint, 404/400 as `problem+json`, SQL injection attempts and the CORS headers.
 
 ## Catalog API (`apps/api`)
 
