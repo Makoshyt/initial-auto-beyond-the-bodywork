@@ -1,8 +1,8 @@
 /**
  * 3D explorer route `/explore/:vehicleId` (F2, F3, F9).
  *
- * 1. Loads the vehicle package (static import of the example at this stage), validates
- *    it with the IVF validator and derives its capabilities (vehiclePackages.ts).
+ * 1. Loads the vehicle package from the active VehicleRepository (bundled or catalog API),
+ *    validated with the IVF validator, and derives its capabilities (useVehiclePackage.ts).
  * 2. Shows the viewer full height with a minimal toolbar: only the modes the package
  *    supports, plus the actions it declares (exploded view, hide body, hood, doors,
  *    restore) and the component list for selection/isolation.
@@ -16,7 +16,7 @@
  * missing, when the WebGL context is lost, or when the user turns on "Lite mode"
  * (remembered in localStorage).
  */
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { buttonClasses } from "../components/ui/Button";
@@ -27,11 +27,8 @@ import { localizeText } from "../features/explorer/localize";
 import { ModeToolbar } from "../features/explorer/ModeToolbar";
 import { chooseExplorerView, readLitePreference, writeLitePreference } from "../features/explorer/renderMode";
 import { useExplorerStore } from "../features/explorer/store";
-import {
-  loadVehiclePackage,
-  MAX_DISPLAYED_ERRORS,
-  type VehiclePackageResult,
-} from "../features/explorer/vehiclePackages";
+import { useVehiclePackage } from "../features/explorer/useVehiclePackage";
+import { MAX_DISPLAYED_ERRORS, type VehiclePackageResult } from "../features/explorer/vehiclePackages";
 import { LazyViewer } from "../features/explorer/viewer/LazyViewer";
 import { detectWebGL } from "../features/explorer/webgl";
 import { PartPanel } from "../features/part/PartPanel";
@@ -206,10 +203,50 @@ function Explorer({ result }: { result: Extract<VehiclePackageResult, { status: 
 
 export default function ExplorePage() {
   const { vehicleId } = useParams();
-  const valid = isValidVehicleId(vehicleId);
-  const result = useMemo(() => (valid ? loadVehiclePackage(vehicleId) : null), [valid, vehicleId]);
+  if (!isValidVehicleId(vehicleId)) return <NotFoundPage />;
+  return <ExplorerLoader key={vehicleId} vehicleId={vehicleId} />;
+}
 
-  if (!result) return <NotFoundPage />;
-  if (result.status !== "ok") return <PackageProblem result={result} />;
-  return <Explorer key={result.vehicleId} result={result} />;
+function ExplorerLoader({ vehicleId }: { vehicleId: string }) {
+  const { state, retry } = useVehiclePackage(vehicleId);
+  if (state.status !== "ready") return <PackagePending failed={state.status === "error"} onRetry={retry} />;
+  if (state.result.status !== "ok") return <PackageProblem result={state.result} />;
+  return <Explorer result={state.result} />;
+}
+
+/** Loading and error states of a package read from the catalog API. */
+function PackagePending({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const title = failed ? t("explore.error.title") : t("explore.eyebrow");
+  return (
+    <section
+      aria-labelledby="explore-pending-title"
+      className="mx-auto max-w-3xl"
+      data-testid={failed ? "explore-error" : "explore-loading"}
+    >
+      <title>{`${title} · ${t("app.titleSuffix")}`}</title>
+      <h1 id="explore-pending-title" className={failed ? "text-4xl font-black uppercase" : "sr-only"}>
+        {title}
+      </h1>
+      {failed ? (
+        <>
+          <p role="alert" className="mt-4 text-muted">
+            {t("explore.error.description")}
+          </p>
+          <button type="button" className={buttonClasses("outline", "mt-6")} onClick={onRetry}>
+            {t("explore.error.retry")}
+          </button>
+          <p>
+            <Link to="/garage" className={LINK}>
+              {t("explore.backToGarage")}
+            </Link>
+          </p>
+        </>
+      ) : (
+        <p role="status" className="font-mono text-sm text-muted">
+          {t("explore.loading")}
+        </p>
+      )}
+    </section>
+  );
 }

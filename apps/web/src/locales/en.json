@@ -199,6 +199,12 @@
     "back": "Back to the technical sheet",
     "backToGarage": "Back to the garage",
     "panelLabel": "Explorer controls",
+    "loading": "Loading the vehicle package…",
+    "error": {
+      "title": "The explorer could not be loaded",
+      "description": "Something went wrong while reading the vehicle package. Please try again.",
+      "retry": "Try again"
+    },
     "notFound": {
       "title": "Vehicle not found",
       "description": "There is no vehicle package with the id “{{vehicleId}}” in the collection."

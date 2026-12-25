@@ -82,7 +82,7 @@ export class StaticIvfRepository implements VehicleRepository {
     private readonly onInvalid: InvalidPackageLogger = logInvalidPackage,
   ) {}
 
-  /** Synchronous lookup, used by the explorer route which renders without a loading state. */
+  /** Synchronous, cached lookup. */
   resolve(vehicleId: string | undefined): VehicleLookup {
     const id = typeof vehicleId === "string" ? vehicleId : "";
     const cached = this.cache.get(id);

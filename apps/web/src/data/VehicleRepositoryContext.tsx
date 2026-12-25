@@ -1,12 +1,15 @@
 /**
- * React access to the VehicleRepository (D11). Pages call `useVehicleRepository()`;
- * the implementation (static IVF now, HTTP in E6) is chosen by the provider.
+ * React access to the VehicleRepository (D11). Pages call `useVehicleRepository()`.
+ * The default instance is chosen once per session by `VITE_API_URL` (catalog API or
+ * bundled IVF packages); the provider replaces it, for example in tests.
  */
 import { createContext, type ReactNode, useContext } from "react";
-import { staticIvfRepository } from "./staticIvfRepository";
+import { createVehicleRepository } from "./createVehicleRepository";
 import type { VehicleRepository } from "./vehicleRepository";
 
-const VehicleRepositoryContext = createContext<VehicleRepository>(staticIvfRepository);
+const VehicleRepositoryContext = createContext<VehicleRepository>(
+  createVehicleRepository(import.meta.env.VITE_API_URL as string | undefined),
+);
 
 export function VehicleRepositoryProvider({
   repository,

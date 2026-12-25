@@ -1,11 +1,12 @@
 /**
  * Vehicle data source of the frontend (D11).
  *
- * Components depend only on this interface. The current implementation reads the IVF
- * packages bundled with the app (StaticIvfRepository); a later phase (E6) adds an HTTP
- * implementation backed by the catalog API with the same contract, so pages do not change.
+ * Components depend only on this interface. StaticIvfRepository reads the IVF packages
+ * bundled with the app and HttpVehicleRepository reads the catalog API; createVehicleRepository
+ * chooses between them.
  *
- * Every method is asynchronous because the HTTP implementation will be.
+ * Every method is asynchronous because the HTTP implementation is. A rejected promise means
+ * that the source could not be read (the pages offer a retry).
  * Pure module: no React, no Three.js.
  */
 import type {

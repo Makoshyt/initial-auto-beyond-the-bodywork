@@ -13,4 +13,7 @@ export {
   staticIvfRepository,
 } from "./staticIvfRepository";
 export type { InvalidPackageLogger, PackageRegistry } from "./staticIvfRepository";
+export { HttpVehicleRepository, VehicleRepositoryError } from "./httpVehicleRepository";
+export type { HttpVehicleRepositoryOptions, VehicleRepositoryErrorKind } from "./httpVehicleRepository";
+export { createVehicleRepository, parseApiBaseUrl } from "./createVehicleRepository";
 export { VehicleRepositoryProvider, useVehicleRepository } from "./VehicleRepositoryContext";

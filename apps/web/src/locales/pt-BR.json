@@ -199,6 +199,12 @@
     "back": "Voltar para a ficha técnica",
     "backToGarage": "Voltar para a garagem",
     "panelLabel": "Controles do explorador",
+    "loading": "Carregando o pacote do veículo…",
+    "error": {
+      "title": "Não foi possível carregar o explorador",
+      "description": "Algo deu errado ao ler o pacote do veículo. Tente novamente.",
+      "retry": "Tentar novamente"
+    },
     "notFound": {
       "title": "Veículo não encontrado",
       "description": "Não há pacote de veículo com o id “{{vehicleId}}” na coleção."

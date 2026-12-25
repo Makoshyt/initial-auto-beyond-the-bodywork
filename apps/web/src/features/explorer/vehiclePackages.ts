@@ -1,15 +1,17 @@
 /**
  * Loads the IVF package of a vehicle for the explorer route (F1/F2).
  *
- * Packages come from the static IVF repository (D11, data/staticIvfRepository.ts), which
- * discovers them with import.meta.glob and validates each one with the same validator as
- * the CLI (JSON Schema + semantic checks), so a broken or hostile package never reaches
- * the scene. This module only adds what the explorer needs (asset, capabilities).
+ * Packages come from a VehicleRepository (D11): the bundled ones synchronously through
+ * loadVehiclePackage, the catalog API ones through useVehiclePackage. Both validate each
+ * manifest with the same validator as the CLI (JSON Schema + semantic checks), so a broken or
+ * hostile package never reaches the scene. This module only adds what the explorer needs
+ * (asset, capabilities).
  *
  * Pure module: no React, no Three.js.
  */
 import type { IvfManifest, IvfValidationError } from "../../../../../packages/ivf/src/index.js";
 import { type PackageRegistry, resolveIvfPackage, STATIC_IVF_REGISTRY } from "../../data/staticIvfRepository";
+import type { VehicleLookup } from "../../data/vehicleRepository";
 import { type ExplorerCapabilities, getCapabilities } from "./capabilities";
 
 export type { PackageRegistry };
@@ -34,14 +36,18 @@ export type VehiclePackageResult =
     };
 
 /**
- * Finds, validates and prepares the package of `vehicleId`.
+ * Finds, validates and prepares the bundled package of `vehicleId`.
  * Lookup uses own properties only, so ids such as `constructor` never hit the prototype.
  */
 export function loadVehiclePackage(
   vehicleId: string | undefined,
   registry: PackageRegistry = STATIC_PACKAGES,
 ): VehiclePackageResult {
-  const lookup = resolveIvfPackage(vehicleId, registry);
+  return prepareVehiclePackage(resolveIvfPackage(vehicleId, registry));
+}
+
+/** Adds what the explorer needs to a package already validated by any VehicleRepository. */
+export function prepareVehiclePackage(lookup: VehicleLookup): VehiclePackageResult {
   if (lookup.status !== "ok") return lookup;
 
   const id = lookup.vehicleId;

@@ -418,8 +418,9 @@ Tests: `viewer/dispose.test.ts`, `viewer/contextLoss.test.ts`, `viewer/Scene.tes
 
 ### Explorer page (`/explore/:vehicleId`)
 
-`pages/ExplorePage.tsx` loads the vehicle package through `features/explorer/vehiclePackages.ts`,
-which reads the static vehicle repository (see below). Every manifest is validated with
+`pages/ExplorePage.tsx` loads the vehicle package through `features/explorer/useVehiclePackage.ts`,
+which reads the active vehicle repository (see below): bundled packages open at once, and API ones
+have loading and error states. Every manifest is validated with
 the IVF validator (JSON Schema + semantic checks), and its id must match the URL. The page then
 shows the viewer at full height, a minimal mode toolbar (`ModeToolbar.tsx`, listing only the modes
 the package supports), and a side panel with the view controls and the component list. The label
@@ -462,16 +463,37 @@ Tests: `features/explorer/webgl.test.ts`, `renderMode.test.ts`, `ExplorerFallbac
 
 Pages read vehicles through the `VehicleRepository` interface (`data/vehicleRepository.ts`):
 `listVehicles()` returns light summaries for the garage, and `getVehicle(id)` returns the full
-validated manifest, or *not-found* / *invalid* with the validation errors. The current
-implementation, `StaticIvfRepository` (`data/staticIvfRepository.ts`), finds every
+validated manifest, or *not-found* / *invalid* with the validation errors. There are two
+implementations, chosen by the build-time variable `VITE_API_URL` (`data/createVehicleRepository.ts`):
+
+| `VITE_API_URL` | Source |
+|---|---|
+| not set (default) | IVF packages bundled with the app; `dist/web` works as a static site, without the API |
+| `http(s)://host[/base]` | Catalog API (`/api/v1` is added when missing) |
+| anything else | Bundled packages, with an error on the console |
+
+```bash
+# API and frontend together; the API must allow the exact origin of the dev server
+CORS_ORIGINS=http://127.0.0.1:5173 npm run dev:api
+VITE_API_URL=http://127.0.0.1:3000 npm run dev:web
+```
+
+The value is public, because it ends up in the JavaScript bundle: never put credentials in it.
+
+`HttpVehicleRepository` (`data/httpVehicleRepository.ts`) validates every answer with the IVF
+validator, aborts requests after 8 seconds, and keeps results in memory until the page is reloaded.
+When a configured API fails, the pages show an error with a *Try again* button. They do not switch
+to the bundled packages, which could differ from the catalog.
+
+`StaticIvfRepository` (`data/staticIvfRepository.ts`) finds every
 `packages/ivf-examples/<id>/vehicle.ivf.json` with `import.meta.glob`. It validates each manifest
 once with the IVF validator, requires the manifest id to match its directory, and leaves invalid
 packages out of the list. Garage summaries copy specs straight from the manifest, keeping unit,
 source and status. A column the package does not declare (for example power) stays empty and is
 never filled in. Components get the repository from `useVehicleRepository()`
-(`data/VehicleRepositoryContext.tsx`), so the HTTP implementation planned for E6 can be swapped in
-with `VehicleRepositoryProvider` without changing them. Tests: `data/staticIvfRepository.test.ts`,
-`data/VehicleRepositoryContext.test.tsx`.
+(`data/VehicleRepositoryContext.tsx`), and `VehicleRepositoryProvider` replaces it. Tests:
+`data/staticIvfRepository.test.ts`, `data/httpVehicleRepository.test.ts`,
+`data/VehicleRepositoryContext.test.tsx` and `pages/ExplorePage.http.test.tsx`.
 
 ### Virtual garage (`/garage`)
 
