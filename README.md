@@ -237,6 +237,11 @@ DATABASE_URL=postgresql:///initial_auto?host=/var/run/postgresql npm run db:migr
 is one `vehicle_version`, which owns its specs, systems, components, assets, licenses and references.
 The database never stores 3D files, only their path, hash, size and license.
 
+The ER diagram, the reason for each index and request/response examples are in
+[`docs/pt-BR/05-banco-e-api.md`](docs/pt-BR/05-banco-e-api.md) (Portuguese). Update it together with
+a migration, route or DTO: `apps/api/src/docs.test.ts` compares it with the migrations, the OpenAPI
+document and the real answers of the API.
+
 ### Importing IVF packages (seed)
 
 ```bash
